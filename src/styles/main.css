@@ -322,6 +322,11 @@ a {
   margin-bottom: 20px;
 }
 
+/* 六个 KPI 时采用 3 × 2 的均衡网格，避免长金额/长标签在窄卡片中换行 */
+.stat-grid:has(> .stat-card:nth-child(6):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .stat-card {
   --metric-a: #1f7cf0;
   --metric-b: #58c8f3;
@@ -1339,7 +1344,8 @@ a {
   .page-desc {
     font-size: 12px;
   }
-  .stat-grid {
+  .stat-grid,
+  .stat-grid:has(> .stat-card:nth-child(6):last-child) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }

@@ -136,15 +136,16 @@
         <div>
           <div class="stat-value">{{ accuracy.rate }}%</div>
           <div class="stat-label">
-            建议准确率
+            建议回测准确率
             <el-tooltip placement="top" effect="light">
               <template #content>
-                <div style="max-width:280px;line-height:1.8">
-                  准确率口径：以历史消耗速率回测，触发集合命中率。<br />
-                  分母 = 系统补货点触发的定数条数（现存 + 在途 ≤ 系统补货点）；<br />
-                  分子 = 其中被当前算法同时判定为需补货的条数。<br />
-                  当前回测：分母 {{ accuracy.systemCount }} 条，命中 {{ accuracy.hitCount }} 条，
-                  算法额外提前预警 {{ accuracy.extraCount }} 条（ROP 重算导致），系统触发但算法未提示 {{ accuracy.missCount }} 条。
+                <div style="max-width:340px;line-height:1.8">
+                  准确率口径：用最近 7 天实际日均消耗外推「配送周期 + 安全天数」的需求，再与算法建议逐条对照。<br />
+                  命中 = 应补且建议补；正确不补 = 不应补且建议不补；<br />
+                  误报 = 不应补但建议补；漏报 = 应补但建议未提示。<br />
+                  准确率 =（命中 + 正确不补）÷ 全部定数。<br />
+                  当前回测：{{ accuracy.validated }} 条定数中，命中 {{ accuracy.hitCount }} 条，
+                  正确不补 {{ accuracy.correctIdle }} 条，误报 {{ accuracy.falsePositive }} 条，漏报 {{ accuracy.missCount }} 条。
                 </div>
               </template>
               <span class="link-btn tiny">口径说明</span>
@@ -166,7 +167,8 @@
         计算目标库存 = max(定数, v × (配送周期 + 安全天数 + 2))，定数补货为"一次补足至科室定数上限"，故目标库存取定数；<br />
         建议补货量 = 触发时（可用库存 ≤ ROP）目标库存 − (现存 + 在途)，否则为 0；<br />
         当计算目标库存已超过定数上限时，明细中标记"建议复核定数"，由管理员复核后调整定数；<br />
-        建议金额 = 建议补货量 × 单价，积压金额按 costFactor 折算保管成本。
+        建议金额 = 建议补货量 × 单价，积压金额按 costFactor 折算保管成本；<br />
+        建议回测准确率 =（应补且建议补 + 不应补且未建议）÷ 全部定数，需求以最近 7 天实际日均消耗 ×（配送周期 + 安全天数）外推。
       </div>
       <div class="formula-box" style="margin-top:10px">
         模拟方法：以历史消耗速率 + 确定性随机数（同一策略结果可复现）向前模拟 horizonDays 天，
@@ -314,7 +316,7 @@ import { useSpdStore } from '../stores/spd'
 import EChart from '../components/EChart.vue'
 import SpringSlider from '../components/SpringSlider.vue'
 import { money, wan, qtyText, today } from '../utils/format'
-import { DEFAULT_PARAMS } from '../utils/replenishment'
+import { DEFAULT_PARAMS, seriesOf } from '../utils/replenishment'
 
 const spd = useSpdStore()
 
@@ -367,20 +369,40 @@ const baseline = computed(() => spd.baselineMetrics)
 // 现货口径诊断：不含在途时已低于计算 ROP 的品种数（用于解释触发口径差异）
 const spotTriggerCount = computed(() => planRows.value.filter((r) => r.currentQty <= r.rop).length)
 
-// 建议准确率：以历史消耗速率回测，系统补货点触发集合中算法同时提示需补货的比例
+// 建议回测准确率：用最近 7 天实际日均消耗外推 leadTime + safetyDays 的需求，
+// 将“应补 / 不应补”与算法建议逐条比对。避免只用系统旧补货点作为分母带来的口径偏差。
 const accuracy = computed(() => {
   const rows = planRows.value
-  const systemRows = rows.filter((r) => r.currentQty + r.onWayQty <= r.oldReorderPoint)
-  const algoRows = rows.filter((r) => r.suggestQty > 0)
-  const hit = systemRows.filter((r) => r.suggestQty > 0).length
-  const extra = algoRows.filter((r) => r.currentQty + r.onWayQty > r.oldReorderPoint).length
-  const miss = systemRows.length - hit
+  const validationDays = 7
+  let hit = 0
+  let correctIdle = 0
+  let falsePositive = 0
+  let miss = 0
+
+  for (const r of rows) {
+    const series = seriesOf(spd.consumption, r.policyId)
+    const w = Math.min(validationDays, series.length)
+    const avg = w ? series.slice(-w).reduce((a, b) => a + b, 0) / w : 0
+    const demand = avg * (params.leadTime + params.safetyDays)
+    const available = r.currentQty + (r.onWayQty || 0)
+    const shouldReplenish = available < demand
+    const recommended = r.suggestQty > 0
+
+    if (shouldReplenish && recommended) hit += 1
+    else if (!shouldReplenish && !recommended) correctIdle += 1
+    else if (!shouldReplenish && recommended) falsePositive += 1
+    else miss += 1
+  }
+
+  const validated = rows.length
   return {
-    rate: systemRows.length ? Number(((hit / systemRows.length) * 100).toFixed(1)) : 0,
-    systemCount: systemRows.length,
+    rate: validated ? Number((((hit + correctIdle) / validated) * 100).toFixed(1)) : 0,
+    validated,
     hitCount: hit,
-    extraCount: extra,
-    missCount: miss
+    correctIdle,
+    falsePositive,
+    missCount: miss,
+    validationDays
   }
 })
 
@@ -553,8 +575,8 @@ const conclusion = computed(() => {
     '取舍建议：若把"临床不断供"作为硬约束，应采纳「' + minStock.name + '」；若以资金占用优先，应采纳「' +
     minExcess.name + '」。折中方案可保持配送周期 ' + minStock.leadTime + ' 天，安全库存天数取 ' +
     minStock.safetyDays + ' 与 ' + minExcess.safetyDays + ' 的中值 ' + midSafety +
-    ' 天，在断货次数与积压金额之间取得平衡；补货明细中另有 ' + accuracy.value.extraCount +
-    ' 条属于算法按重算 ROP 提前预警的品种，可优先纳入下轮配送计划。'
+    ' 天，在断货次数与积压金额之间取得平衡；回测中另有 ' + accuracy.value.falsePositive +
+    ' 条属于算法提前触发（可能偏保守）的品种，可结合临床实际用量复核。'
   )
   return parts.join('')
 })
