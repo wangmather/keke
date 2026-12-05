@@ -1,0 +1,22 @@
+第三方与开源组件声明（NOTICE）
+================================
+
+本项目（《医院科室耗材 SPD 二级库管理系统》前端原型，课程设计 T20 选题）使用以下开源组件，
+均在 package.json 中声明版本，许可证如下：
+
+1. vue                 — MIT License — https://github.com/vuejs/core
+2. vue-router          — MIT License — https://github.com/vuejs/router
+3. pinia               — MIT License — https://github.com/vuejs/pinia
+4. element-plus        — MIT License — https://github.com/element-plus/element-plus
+5. @element-plus/icons-vue — MIT License — https://github.com/element-plus/element-plus-icons
+6. echarts             — Apache-2.0 — https://github.com/apache/echarts
+7. vite                — MIT License — https://github.com/vitejs/vite
+8. @vitejs/plugin-vue  — MIT License — https://github.com/vitejs/plugin-vue
+9. vitest              — MIT License — https://github.com/vitest-dev/vitest
+
+数据合规声明
+------------
+- 本原型内置的全部数据均为程序构造的脱敏演示数据，不含任何真实患者、真实医院或真实供应商信息。
+- 演示口令以弱哈希形式内置于前端，仅用于教学演示；真实系统必须由后端使用 BCrypt/Argon2 加盐存储，
+  前端不得保存、传输或记录明文口令。
+- 高值耗材患者信息在界面与数据结构中均以脱敏形式（如「张**」）呈现。
