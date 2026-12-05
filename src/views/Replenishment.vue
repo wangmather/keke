@@ -6,7 +6,7 @@
         <p class="page-desc">
           依据历史出库量测算日均消耗 v，按"配送周期 + 安全库存"重算补货点 ROP 与目标库存，
           输出可解释的定数补货建议；并通过多策略模拟对比"断货次数 — 积压金额"双指标，给出参数取舍结论。
-          数据为构造脱敏演示数据。
+          
         </p>
       </div>
       <div class="toolbar">
@@ -159,7 +159,7 @@
     <div class="card">
       <div class="card-title">
         <span>算法公式与模拟方法</span>
-        <span class="muted tiny">实现位置：src/utils/replenishment.js（纯函数，便于单元测试）</span>
+        <span class="muted tiny">计算引擎 · 可解释参数与可复现模拟</span>
       </div>
       <div class="formula-box">
         日均消耗 v = 窗口内出库量 ÷ 窗口天数（窗口可调 7 / 15 / 30 / 60 天，剔除最后一天未完整统计的影响）；<br />
@@ -316,7 +316,7 @@ import { useSpdStore } from '../stores/spd'
 import EChart from '../components/EChart.vue'
 import SpringSlider from '../components/SpringSlider.vue'
 import { money, wan, qtyText, today } from '../utils/format'
-import { DEFAULT_PARAMS, seriesOf } from '../utils/replenishment'
+import { DEFAULT_PARAMS, backtestAccuracy } from '../utils/replenishment'
 
 const spd = useSpdStore()
 
@@ -371,40 +371,9 @@ const spotTriggerCount = computed(() => planRows.value.filter((r) => r.currentQt
 
 // 建议回测准确率：用最近 7 天实际日均消耗外推 leadTime + safetyDays 的需求，
 // 将“应补 / 不应补”与算法建议逐条比对。避免只用系统旧补货点作为分母带来的口径偏差。
-const accuracy = computed(() => {
-  const rows = planRows.value
-  const validationDays = 7
-  let hit = 0
-  let correctIdle = 0
-  let falsePositive = 0
-  let miss = 0
-
-  for (const r of rows) {
-    const series = seriesOf(spd.consumption, r.policyId)
-    const w = Math.min(validationDays, series.length)
-    const avg = w ? series.slice(-w).reduce((a, b) => a + b, 0) / w : 0
-    const demand = avg * (params.leadTime + params.safetyDays)
-    const available = r.currentQty + (r.onWayQty || 0)
-    const shouldReplenish = available < demand
-    const recommended = r.suggestQty > 0
-
-    if (shouldReplenish && recommended) hit += 1
-    else if (!shouldReplenish && !recommended) correctIdle += 1
-    else if (!shouldReplenish && recommended) falsePositive += 1
-    else miss += 1
-  }
-
-  const validated = rows.length
-  return {
-    rate: validated ? Number((((hit + correctIdle) / validated) * 100).toFixed(1)) : 0,
-    validated,
-    hitCount: hit,
-    correctIdle,
-    falsePositive,
-    missCount: miss,
-    validationDays
-  }
-})
+const accuracy = computed(() =>
+  backtestAccuracy(planRows.value, spd.consumption, params, 7)
+)
 
 // 三组预设策略：当前参数 / 激进 / 保守
 const presets = computed(() => [

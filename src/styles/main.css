@@ -150,11 +150,14 @@ a {
 }
 
 .page-head {
+  position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 22px;
   margin-bottom: 22px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid rgba(60, 108, 149, 0.1);
   flex-wrap: wrap;
 }
 
@@ -166,24 +169,13 @@ a {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  font-size: clamp(24px, 2vw, 31px);
+  font-size: clamp(25px, 2.15vw, 33px);
   font-weight: 780;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
+  line-height: 1.16;
+  letter-spacing: -0.04em;
   margin: 0 0 8px;
   color: var(--spd-ink);
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.62);
-}
-
-.page-title::before {
-  content: '';
-  width: 8px;
-  height: 26px;
-  border-radius: 99px;
-  background: linear-gradient(180deg, #3ec8f0, #1769e0 55%, #7a6cf0);
-  box-shadow: 0 0 16px rgba(48, 145, 238, 0.5);
-  flex: none;
 }
 
 .page-desc {
@@ -218,7 +210,7 @@ a {
   box-shadow: var(--spd-shadow);
   backdrop-filter: blur(28px) saturate(155%);
   -webkit-backdrop-filter: blur(28px) saturate(155%);
-  transition: box-shadow 0.5s var(--spd-ease-soft), border-color 0.5s var(--spd-ease-soft);
+  transition: box-shadow 0.5s var(--spd-ease-soft), border-color 0.5s var(--spd-ease-soft), transform 0.6s var(--spd-ease-spring);
 }
 
 .card::before {
@@ -246,6 +238,7 @@ a {
 }
 
 .card:hover {
+  transform: perspective(1800px) translateY(-3px) rotateX(0.28deg) rotateY(-0.28deg);
   box-shadow:
     0 36px 82px -34px rgba(17, 72, 116, 0.36),
     0 9px 28px -16px rgba(24, 92, 140, 0.17),
@@ -318,8 +311,19 @@ a {
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(172px, 1fr));
-  gap: 12px;
+  gap: 1px;
+  padding: 1px;
   margin-bottom: 20px;
+  border-radius: 26px;
+  overflow: hidden;
+  background: rgba(77, 124, 161, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 26px 58px -36px rgba(19, 73, 114, 0.28),
+    0 2px 0 rgba(255, 255, 255, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
 }
 
 /* 六个 KPI 时采用 3 × 2 的均衡网格，避免长金额/长标签在窄卡片中换行 */
@@ -337,18 +341,17 @@ a {
   display: flex;
   align-items: center;
   gap: 15px;
-  padding: 17px 18px;
+  padding: 17px 19px;
   background:
-    linear-gradient(142deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.4) 56%, rgba(255, 255, 255, 0.6));
-  border: 1px solid var(--spd-border);
-  border-radius: 23px;
-  box-shadow: var(--spd-shadow-soft);
+    linear-gradient(142deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.34) 56%, rgba(255, 255, 255, 0.5));
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
   backdrop-filter: blur(24px) saturate(150%);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   transition:
-    transform 0.6s var(--spd-ease-spring),
-    box-shadow 0.5s var(--spd-ease-soft),
-    border-color 0.4s ease;
+    background 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
 .stat-card::before {
@@ -357,9 +360,9 @@ a {
   z-index: -1;
   inset: 0;
   background:
-    radial-gradient(80% 120% at 100% 0%, color-mix(in srgb, var(--metric-b) 18%, transparent), transparent 62%),
-    linear-gradient(120deg, rgba(255, 255, 255, 0.2), transparent 62%);
-  opacity: 0.9;
+    radial-gradient(80% 120% at 100% 0%, color-mix(in srgb, var(--metric-b) 15%, transparent), transparent 62%),
+    linear-gradient(120deg, rgba(255, 255, 255, 0.16), transparent 62%);
+  opacity: 0.88;
 }
 
 .stat-card::after {
@@ -368,19 +371,16 @@ a {
   left: 18px;
   right: 18px;
   bottom: 0;
-  height: 2px;
-  border-radius: 99px 99px 0 0;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--metric-a) 46%, transparent), transparent);
-  opacity: 0.58;
+  height: 1px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--metric-a) 25%, transparent), transparent);
+  opacity: 0.5;
 }
 
 .stat-card:hover {
-  transform: translateY(-4px) scale(1.008);
-  border-color: rgba(255, 255, 255, 0.94);
-  box-shadow:
-    0 26px 52px -28px rgba(20, 74, 116, 0.38),
-    0 4px 16px -8px rgba(20, 74, 116, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  background:
+    linear-gradient(142deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.48) 56%, rgba(255, 255, 255, 0.62));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94);
 }
 
 .stat-card:nth-child(6n + 1) { --metric-a: #1f7cf0; --metric-b: #5ac8f5; }
@@ -1335,11 +1335,7 @@ a {
     margin-bottom: 18px;
   }
   .page-title {
-    font-size: 23px;
-  }
-  .page-title::before {
-    height: 21px;
-    width: 6px;
+    font-size: 24px;
   }
   .page-desc {
     font-size: 12px;
@@ -1347,13 +1343,15 @@ a {
   .stat-grid,
   .stat-grid:has(> .stat-card:nth-child(6):last-child) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 1px;
+    padding: 1px;
+    border-radius: 21px;
   }
   .stat-card {
-    min-height: 88px;
+    min-height: 86px;
     padding: 13px;
     gap: 11px;
-    border-radius: 19px;
+    border-radius: 0;
   }
   .stat-icon {
     width: 40px;

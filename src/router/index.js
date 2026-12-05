@@ -38,7 +38,7 @@ router.beforeEach((to) => {
 })
 
 router.afterEach((to) => {
-  document.title = (to.meta.title ? to.meta.title + ' - ' : '') + '医院科室耗材 SPD 二级库管理系统'
+  document.title = (to.meta.title ? to.meta.title + ' · ' : '') + 'SPD 云枢 · 临床供应链控制台'
 })
 
 export default router

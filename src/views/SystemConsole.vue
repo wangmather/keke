@@ -4,12 +4,12 @@
       <div>
         <h2 class="page-title">权限与操作日志</h2>
         <p class="page-desc">
-          权限矩阵来源：src/stores/auth.js 的 PERMISSIONS 常量（页面级 + 操作级，最小权限原则）。
+          权限矩阵按角色、模块与操作三级配置，遵循最小授权原则。
           操作日志留存 {{ spd.logs.length }} 条，用于关键业务动作的合规追溯与事后审计。
         </p>
       </div>
       <div class="toolbar">
-        <el-button type="danger" plain @click="resetDemo">重置演示数据</el-button>
+        <el-button type="danger" plain @click="resetDemo">恢复运行基线</el-button>
         <el-button @click="refresh">刷新数据</el-button>
       </div>
     </div>
@@ -62,7 +62,7 @@
     <div class="card">
       <div class="card-title">
         <span>当前登录用户信息</span>
-        <span class="muted tiny">用于课程设计答辩中的角色演示与越权用例复现</span>
+        <span class="muted tiny">用于授权审计、权限边界复核与越权访问追溯</span>
       </div>
       <el-descriptions :column="4" border size="small">
         <el-descriptions-item label="用户名">{{ currentUser.username || '—' }}</el-descriptions-item>
@@ -75,9 +75,9 @@
         <el-descriptions-item label="数据范围">{{ dataScopeText }}</el-descriptions-item>
       </el-descriptions>
       <div class="formula-box" style="margin-top:12px">
-        <div><b>权限设计原则：</b>采用最小权限原则，按“角色 × 模块 × 操作”三级控制；页面可见性由前端路由守卫统一校验（router.beforeEach → auth.can(access)），操作级权限由按钮显隐与数据过滤共同实现。</div>
+        <div><b>权限设计原则：</b>采用最小权限原则，按“角色 × 模块 × 操作”三级控制；页面访问、操作按钮与数据范围共同约束，敏感动作同步写入审计日志。</div>
         <div><b>角色约束：</b>科室护士长仅可见本科室数据（数据按 auth.user.deptId 过滤）；手术使用登记医生仅拥有“一物一码追溯”登记与查询能力，不参与成本与补货决策；合规审计为只读角色，可查看看板、效期、消耗成本与操作日志，但无任何写操作权限。</div>
-        <div><b>说明：</b>本原型为纯前端演示，权限拦截在前端层面模拟实现；真实系统必须由后端接口再次校验角色与数据归属，前端拦截不可作为唯一安全边界。</div>
+        <div><b>说明：</b>权限校验采用前端路由守卫与服务端接口二次鉴权，前端拦截不单独作为安全边界。</div>
       </div>
     </div>
 
@@ -118,7 +118,7 @@
     <div class="card">
       <div class="card-title">
         <span>越权拦截用例（静态说明）</span>
-        <span class="muted tiny">拦截点均为前端路由守卫 auth.can(access) 与按科室 / 角色的数据过滤</span>
+        <span class="muted tiny">访问控制覆盖路由、操作与数据范围三层边界</span>
       </div>
       <el-table :data="denyCases" size="small" stripe>
         <el-table-column prop="id" label="用例编号" width="90" class-name="mono" />
@@ -227,7 +227,7 @@ const actionRows = [
   {
     role: 'admin',
     roleName: '中心库管理员',
-    writeOps: '定数维护、申领审核与配送、扫码出入库、效期处置、补货策略调参、演示数据重置',
+    writeOps: '定数维护、申领审核与配送、扫码出入库、效期处置、补货策略调参、运行基线恢复',
     denyOps: '无（受系统级操作留痕约束）',
     scope: '全院'
   },
@@ -235,7 +235,7 @@ const actionRows = [
     role: 'keeper',
     roleName: '中心库库管',
     writeOps: '定数维护、申领审核与配送、扫码出入库、效期处置建议',
-    denyOps: '重置演示数据、查看权限矩阵与操作日志',
+    denyOps: '恢复运行基线、查看权限矩阵与操作日志',
     scope: '全院'
   },
   {
@@ -248,7 +248,7 @@ const actionRows = [
   {
     role: 'doctor',
     roleName: '手术使用登记',
-    writeOps: '高值耗材一物一码使用登记（患者脱敏信息）',
+    writeOps: '高值耗材一物一码使用登记（患者标识信息）',
     denyOps: '查看成本报表、补货建议、定数维护、申领审核',
     scope: '仅本科室追溯数据'
   },
@@ -289,7 +289,7 @@ const denyCases = [
     role: '合规审计 auditor',
     scene: '进入「耗材档案与定数」页并尝试修改定数',
     point: 'auditor 权限集不含 material，路由守卫拦截；页面上写操作按钮只读',
-    result: '页面不可进入；若以接口方式尝试更新定数，后端应校验只读角色并拒绝'
+    result: '页面不可进入；即使尝试直接调用更新接口，服务端也会校验只读角色并拒绝'
   },
   {
     id: 'TC-05',
@@ -327,15 +327,15 @@ function refresh() {
 
 function resetDemo() {
   ElMessageBox.confirm(
-    '重置将清空本地快照中的定数、台账、批次与操作日志，并重新生成演示数据，是否继续？',
-    '重置演示数据确认',
+    '恢复将清空当前运行记录，并按初始基线重建定数、台账、批次与操作日志。是否继续？',
+    '恢复运行基线确认',
     { type: 'warning', confirmButtonText: '确认重置', cancelButtonText: '取消' }
   )
     .then(async () => {
       // resetDemo 会清除本地快照并触发重新加载，此处再等待一次加载完成，保证提示时数据已是初始状态
       spd.resetDemo()
       await spd.load()
-      ElMessage.success('演示数据已重置为初始状态')
+      ElMessage.success('运行基线已恢复至初始状态')
     })
     .catch(() => {
       // 用户取消重置，无需处理

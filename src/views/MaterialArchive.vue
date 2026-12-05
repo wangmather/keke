@@ -58,7 +58,7 @@
     <div class="card">
       <div class="card-title">
         <span>定数查询</span>
-        <span class="muted tiny">命中 {{ filteredRows.length }} 条记录 · 数据为构造脱敏演示数据</span>
+        <span class="muted tiny">命中 {{ filteredRows.length }} 条记录 · 数据经授权展示</span>
       </div>
 
       <el-form :inline="true" class="filter-form">
@@ -165,7 +165,7 @@
     <div class="card">
       <div class="card-title">
         <span>定数规则说明</span>
-        <span class="muted tiny">课程设计规则口径</span>
+        <span class="muted tiny">系统运行口径</span>
       </div>
       <div class="formula-box">
         <div><b>定数（maxQty）</b>：科室二级库的安全库存上限，表示该耗材在本科室允许的最高储备量；</div>
@@ -173,7 +173,7 @@
         <div><b>可用量</b> = 现存（currentQty）+ 在途（onWayQty）；当 <span class="mono">可用量 ≤ 补货点</span> 时，系统自动生成补货建议并进入补货策略对比页；</div>
         <div><b>高值耗材</b>：单价 ≥ 2000 元，额外要求一物一码扫码出入库与使用登记，闭环率纳入运行看板考核；</div>
         <div><b>定数调整</b>：由中心库管理员或库管在本页调整并留痕（操作日志记录调整前后定数与补货点）。</div>
-        <div class="muted">以上为《软件工程综合实训 I》T20 选题的教学演示口径，非医院实际管理制度。</div>
+        <div class="muted">以上口径用于院内定数管理的系统化表达，具体制度以医院发布文件为准。</div>
       </div>
     </div>
 

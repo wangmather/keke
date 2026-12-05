@@ -16,6 +16,16 @@
       <div class="aurora-band band-one"></div>
       <div class="aurora-band band-two"></div>
 
+      <div class="space-grid">
+        <div class="grid-plane"></div>
+        <div class="horizon-glow"></div>
+      </div>
+
+      <div class="shard shard-one"></div>
+      <div class="shard shard-two"></div>
+      <div class="shard shard-three"></div>
+      <div class="shard shard-four"></div>
+
       <div class="tech-grid"></div>
       <div class="spotlight"></div>
       <div class="grain"></div>
@@ -268,6 +278,119 @@ onBeforeUnmount(() => {
   -webkit-mask-image: radial-gradient(ellipse 82% 70% at 55% 42%, #000 8%, transparent 76%);
 }
 
+/* 3D perspective floor + floating glass shards */
+.space-grid {
+  position: absolute;
+  left: -16%;
+  right: -16%;
+  bottom: -9%;
+  height: 56%;
+  overflow: hidden;
+  perspective: 860px;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.grid-plane {
+  position: absolute;
+  left: -14%;
+  right: -14%;
+  bottom: -40%;
+  height: 130%;
+  transform: rotateX(64deg) translateZ(-40px);
+  transform-origin: 50% 100%;
+  background-image:
+    linear-gradient(rgba(54, 123, 168, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(54, 123, 168, 0.13) 1px, transparent 1px);
+  background-size: 76px 76px;
+  mask-image: linear-gradient(180deg, transparent 4%, rgba(0, 0, 0, 0.28) 24%, #000 58%, transparent 96%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 4%, rgba(0, 0, 0, 0.28) 24%, #000 58%, transparent 96%);
+  animation: grid-flow 22s linear infinite;
+}
+
+.horizon-glow {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 35%;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(108, 203, 241, 0.2), rgba(147, 128, 255, 0.07) 46%, transparent 72%);
+  filter: blur(30px);
+}
+
+.shard {
+  position: absolute;
+  border-radius: 18px;
+  opacity: 0.44;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.16) 52%, rgba(185, 231, 255, 0.26));
+  border: 1px solid rgba(255, 255, 255, 0.64);
+  box-shadow:
+    0 24px 42px -26px rgba(40, 101, 143, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(2px);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.shard::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+}
+
+.shard-one {
+  width: 124px;
+  height: 82px;
+  left: 4%;
+  top: 21%;
+  transform: rotateX(56deg) rotateZ(-34deg) translate(calc(var(--mx) * -18px), calc(var(--my) * -14px));
+  animation: shard-float 12s ease-in-out infinite alternate;
+}
+
+.shard-two {
+  width: 82px;
+  height: 58px;
+  right: 6%;
+  top: 29%;
+  opacity: 0.34;
+  transform: rotateX(58deg) rotateZ(29deg) translate(calc(var(--mx) * 22px), calc(var(--my) * 12px));
+  animation: shard-float 15s ease-in-out infinite alternate-reverse;
+}
+
+.shard-three {
+  width: 64px;
+  height: 48px;
+  left: 17%;
+  bottom: 12%;
+  opacity: 0.26;
+  transform: rotateX(64deg) rotateZ(18deg) translate(calc(var(--mx) * 12px), calc(var(--my) * 10px));
+  animation: shard-float 18s ease-in-out infinite alternate;
+}
+
+.shard-four {
+  width: 106px;
+  height: 66px;
+  right: 14%;
+  bottom: 9%;
+  opacity: 0.24;
+  transform: rotateX(60deg) rotateZ(-22deg) translate(calc(var(--mx) * -20px), calc(var(--my) * -8px));
+  animation: shard-float 14s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes grid-flow {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 76px, 76px 0; }
+}
+
+@keyframes shard-float {
+  from { margin-top: -5px; }
+  to { margin-top: 9px; }
+}
+
 .spotlight {
   position: absolute;
   width: 58vw;
@@ -347,7 +470,9 @@ onBeforeUnmount(() => {
   .orb,
   .cloud,
   .aurora-band,
-  .wash {
+  .wash,
+  .shard,
+  .grid-plane {
     animation: none !important;
   }
   .spotlight { transition: none; }
@@ -362,5 +487,11 @@ onBeforeUnmount(() => {
   .cloud-two { width: 80vw; }
   .cloud-three { width: 60vw; left: 10%; }
   .tech-grid { background-size: 48px 48px; }
+  .space-grid { height: 44%; bottom: -12%; }
+  .grid-plane { background-size: 52px 52px; }
+  .shard-one,
+  .shard-two,
+  .shard-four { display: none; }
+  .shard-three { left: 8%; bottom: 6%; opacity: 0.18; }
 }
 </style>

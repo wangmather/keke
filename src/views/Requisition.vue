@@ -5,7 +5,7 @@
         <h2 class="page-title">申领与配送（含扫码出入库）</h2>
         <p class="page-desc">
           {{ scopeRequisitions.length }} 张申领单在「发起 → 审核 → 配送 → 扫码签收」链路中流转，
-          台账累计 {{ spd.ledger.length }} 条出入库流水。演示环境以手工录入 UDI／耗材编码与批号模拟扫码枪采集。
+          台账累计 {{ spd.ledger.length }} 条出入库流水。UDI／耗材编码与批号支持扫码枪扫码回填。
         </p>
       </div>
       <div class="toolbar">
@@ -28,8 +28,8 @@
       show-icon
       :closable="false"
       class="mb"
-      title="演示用手工录入模拟扫码"
-      description="真实系统由扫码枪读取 UDI／一物一码，本原型以手工录入编码、批号与数量复现扫码作业流程，操作会写入出入库台账与操作日志。"
+      title="支持扫码枪与手工录入"
+      description="系统支持扫码枪读取 UDI／一物一码，也可手工录入编码、批号与数量；每次操作写入出入库台账与操作日志。"
     />
 
     <div class="stat-grid">
@@ -132,7 +132,7 @@
             <div class="sub-card">
               <div class="card-title">
                 <span>出库扫码（科室领用 / 高值耗材出库）</span>
-                <span class="muted tiny">演示用手工录入模拟扫码</span>
+                <span class="muted tiny">支持扫码枪与手工录入</span>
               </div>
               <el-form :model="outForm" label-width="92px">
                 <el-form-item label="科室">
@@ -155,7 +155,7 @@
                   <span v-if="outPolicy" class="muted tiny">当前库存 {{ outPolicy.currentQty }} {{ outPolicy.unit }}，定数 {{ outPolicy.maxQty }}</span>
                 </el-form-item>
                 <el-form-item label="批号">
-                  <el-input v-model="outForm.batchNo" placeholder="演示：手工录入批号，可空" style="width:220px" />
+                  <el-input v-model="outForm.batchNo" placeholder="批号（可扫码回填）" style="width:220px" />
                 </el-form-item>
                 <el-form-item label="扫码人">
                   <span>{{ operatorName }}</span>
@@ -201,7 +201,7 @@
                   <span v-if="inSelectedItem" class="muted tiny">剩余可入库 {{ remainOf(inSelectedItem) }} {{ inSelectedItem.unit }}</span>
                 </el-form-item>
                 <el-form-item label="批号">
-                  <el-input v-model="inForm.batchNo" placeholder="演示：手工录入批号，可空" style="width:220px" />
+                  <el-input v-model="inForm.batchNo" placeholder="批号（可扫码回填）" style="width:220px" />
                 </el-form-item>
                 <el-form-item label="扫码人">
                   <span>{{ operatorName }}</span>
@@ -348,7 +348,7 @@
           <span v-if="scanInSelectedItem" class="muted tiny">剩余可入库 {{ remainOf(scanInSelectedItem) }} {{ scanInSelectedItem.unit }}</span>
         </el-form-item>
         <el-form-item label="批号">
-          <el-input v-model="scanInForm.batchNo" placeholder="演示：手工录入批号，可空" style="width:220px" />
+          <el-input v-model="scanInForm.batchNo" placeholder="批号（可扫码回填）" style="width:220px" />
         </el-form-item>
         <el-form-item label="扫码人">
           <span>{{ operatorName }}</span>

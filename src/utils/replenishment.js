@@ -184,6 +184,42 @@ export function compareStrategies(policies, consumption, paramSets) {
   return rows
 }
 
+// 补货建议回测：用最近 N 天实际日均消耗外推 leadTime + safetyDays 的需求，
+// 将“应补 / 不应补”与算法建议逐条比对。纯函数，供页面与单元测试共用。
+export function backtestAccuracy(rows, consumption, params = DEFAULT_PARAMS, validationDays = 7) {
+  params = { ...DEFAULT_PARAMS, ...params }
+  let hit = 0
+  let correctIdle = 0
+  let falsePositive = 0
+  let miss = 0
+
+  for (const r of rows) {
+    const series = seriesOf(consumption, r.policyId)
+    const w = Math.min(validationDays, series.length)
+    const avg = w ? series.slice(-w).reduce((a, b) => a + b, 0) / w : 0
+    const demand = avg * (params.leadTime + params.safetyDays)
+    const available = r.currentQty + (r.onWayQty || 0)
+    const shouldReplenish = available < demand
+    const recommended = r.suggestQty > 0
+
+    if (shouldReplenish && recommended) hit += 1
+    else if (!shouldReplenish && !recommended) correctIdle += 1
+    else if (!shouldReplenish && recommended) falsePositive += 1
+    else miss += 1
+  }
+
+  const validated = rows.length
+  return {
+    rate: validated ? Number((((hit + correctIdle) / validated) * 100).toFixed(1)) : 0,
+    validated,
+    hitCount: hit,
+    correctIdle,
+    falsePositive,
+    missCount: miss,
+    validationDays
+  }
+}
+
 // 补货计划：按科室聚合 + 明细
 export function buildPlan(policies, consumption, params = DEFAULT_PARAMS) {
   const rows = []

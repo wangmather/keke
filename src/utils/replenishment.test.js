@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { velocity, reorderPoint, targetStock, suggest, simulate, DEFAULT_PARAMS } from './replenishment'
+import { velocity, reorderPoint, targetStock, suggest, simulate, backtestAccuracy, DEFAULT_PARAMS } from './replenishment'
 
 const policy = {
   id: 'P-T-1', deptId: 'T', deptName: '测试科', materialId: 'M1', materialName: '测试耗材', code: 'C1',
@@ -57,5 +57,23 @@ describe('定数补货核心规则', () => {
     const tight = suggest(policy, series, { ...DEFAULT_PARAMS, safetyDays: 1 })
     expect(loose.rop).toBeGreaterThan(tight.rop)
     expect(loose.suggestQty).toBeGreaterThanOrEqual(tight.suggestQty)
+  })
+
+  it('补货建议回测准确率按最近 7 天需求判定', () => {
+    const rows = [
+      { policyId: 'P1', currentQty: 5, onWayQty: 0, suggestQty: 0 },
+      { policyId: 'P2', currentQty: 1, onWayQty: 0, suggestQty: 10 },
+      { policyId: 'P3', currentQty: 8, onWayQty: 0, suggestQty: 3 }
+    ]
+    const consumption = [
+      { policyId: 'P1', series: new Array(7).fill(1) },
+      { policyId: 'P2', series: new Array(7).fill(2) },
+      { policyId: 'P3', series: new Array(7).fill(1) }
+    ]
+    const result = backtestAccuracy(rows, consumption, { ...DEFAULT_PARAMS, leadTime: 1, safetyDays: 0 }, 7)
+    expect(result.hitCount).toBe(1)
+    expect(result.correctIdle).toBe(1)
+    expect(result.falsePositive).toBe(1)
+    expect(result.rate).toBe(66.7)
   })
 })

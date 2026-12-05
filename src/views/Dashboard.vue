@@ -1,192 +1,115 @@
 <template>
-  <div class="page dash-page" v-loading="spd.loading">
-    <section class="hero">
-      <div class="hero-content">
-        <div class="hero-eyebrow">
-          <span class="hero-live"><span class="status-dot"></span> LIVE</span>
-          <span class="hero-sep"></span>
+  <div class="dash-page" v-loading="spd.loading">
+    <section class="spatial-hero">
+      <div class="hero-copy">
+        <div class="hero-topline">
+          <span class="hero-live"><i></i>LIVE NETWORK</span>
+          <span class="hero-divider"></span>
           <span>{{ dateLabel }}</span>
-          <span class="hero-sep"></span>
-          <span>院内供应链实时态势</span>
+          <span class="hero-divider"></span>
+          <span>临床供应链空间态</span>
         </div>
 
-        <h1 class="hero-title">
+        <h1>
           <span>{{ greeting }}，{{ auth.user ? auth.user.name : '' }}</span>
           <br />
           <em>让库存刚好，让临床无忧。</em>
         </h1>
 
         <p class="hero-desc">
-          覆盖 {{ spd.departments.length }} 个科室二级库、{{ spd.materials.length }} 个耗材品规。
-          用「断货次数 × 积压金额」双指标校准定数补货，用一物一码贯通高值耗材全链路。
+          以科室二级库为节点，实时感知消耗、在途与效期。用定数补货引擎平衡断货与积压，
+          用一物一码贯穿中心库、配送、术间与患者。
         </p>
 
         <div class="hero-actions">
-          <el-button type="primary" @click="go('/replenishment')">
-            <span>查看补货建议</span>
-            <el-icon><Right /></el-icon>
-          </el-button>
-          <el-button @click="go('/trace')">
-            <el-icon><Postcard /></el-icon>
-            一物一码追溯
-          </el-button>
+          <button class="hero-action primary" type="button" @click="go('/replenishment')">
+            <span>进入补货指挥</span>
+            <i class="action-arrow">↗</i>
+          </button>
+          <button class="hero-action ghost" type="button" @click="go('/trace')">
+            <span class="action-dot"></span>
+            <span>打开追溯网络</span>
+          </button>
           <button class="hero-refresh" type="button" @click="refresh">
-            <el-icon><RefreshRight /></el-icon>
-            刷新快照
+            <span class="refresh-glyph">↻</span>刷新快照
           </button>
         </div>
 
         <div class="hero-meta">
-          <span><i class="meta-dot cyan"></i>定数补货策略在线</span>
-          <span><i class="meta-dot mint"></i>扫码链路闭环 {{ spd.traceStats.closureRate }}%</span>
-          <span><i class="meta-dot amber"></i>{{ spd.expiryRows.length }} 个批次需关注效期</span>
+          <span><i class="meta-node"></i>{{ spd.departments.length }} 个科室节点在线</span>
+          <span><i class="meta-node mint"></i>补货回测 {{ accuracy.rate }}%</span>
+          <span><i class="meta-node amber"></i>{{ spd.expiryRows.length }} 个批次需处置</span>
         </div>
       </div>
 
-      <div class="hero-side">
-        <div class="hero-orb">
-          <span class="hero-ring ring-a"></span>
-          <span class="hero-ring ring-b"></span>
-          <span class="hero-ring ring-c"></span>
-          <span class="hero-glow"></span>
+      <div class="hero-scene">
+        <SupplyScene
+          :departments="spd.departments.length"
+          :materials="spd.materials.length"
+          :accuracy="accuracy.rate"
+        />
+      </div>
 
-          <div class="gauge">
-            <svg viewBox="0 0 160 160" class="gauge-svg" aria-hidden="true">
-              <defs>
-                <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#64e0ff" />
-                  <stop offset="52%" stop-color="#2f8df5" />
-                  <stop offset="100%" stop-color="#8a78ff" />
-                </linearGradient>
-              </defs>
-              <circle class="gauge-track" cx="80" cy="80" r="62" />
-              <circle
-                class="gauge-progress"
-                cx="80"
-                cy="80"
-                r="62"
-                :stroke-dasharray="`${gaugeDash} 389.6`"
-                transform="rotate(-90 80 80)"
-              />
-            </svg>
-            <div class="gauge-center">
-              <strong class="display">{{ spd.traceStats.closureRate }}<small>%</small></strong>
-              <span>扫码闭环率</span>
-            </div>
-          </div>
+      <div class="hero-frame" aria-hidden="true">
+        <span class="frame-index">SYS / 01</span>
+        <span class="frame-line"></span>
+        <span class="frame-note">CONTINUOUS INVENTORY INTELLIGENCE</span>
+      </div>
+    </section>
 
-          <span class="orb-particle particle-a"></span>
-          <span class="orb-particle particle-b"></span>
-          <span class="orb-particle particle-c"></span>
-        </div>
-
-        <div class="hero-orb-caption">
-          <span><span class="status-dot"></span>链路运行正常</span>
-          <strong>{{ spd.traceStats.used }}<i>/{{ spd.traceStats.total }}</i> 枚码已闭环</strong>
+    <section class="telemetry">
+      <div class="telemetry-head">
+        <span class="telemetry-kicker"><i></i>LIVE TELEMETRY</span>
+        <span class="telemetry-meta">SYNC {{ clockText }} · AUTO REFRESH</span>
+      </div>
+      <div class="telemetry-grid">
+        <div v-for="item in telemetryItems" :key="item.label" class="telemetry-item" :class="item.tone">
+          <span class="telemetry-label">{{ item.label }}</span>
+          <strong class="telemetry-value display">{{ item.value }}</strong>
+          <span class="telemetry-note">{{ item.note }}</span>
         </div>
       </div>
     </section>
 
-    <div class="stat-grid dashboard-stats">
-      <div class="stat-card">
-        <div class="stat-icon" style="background:#2f8df5"><el-icon><OfficeBuilding /></el-icon></div>
-        <div>
-          <div class="stat-value">{{ spd.departments.length }}</div>
-          <div class="stat-label">科室二级库</div>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background:#12a77a"><el-icon><Files /></el-icon></div>
-        <div>
-          <div class="stat-value">{{ spd.materials.length }}</div>
-          <div class="stat-label">在册耗材品规</div>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background:#e49a23"><el-icon><Refresh /></el-icon></div>
-        <div>
-          <div class="stat-value">{{ spd.lowStockRows.length }}</div>
-          <div class="stat-label">低于补货点品种</div>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background:#e25757"><el-icon><Warning /></el-icon></div>
-        <div>
-          <div class="stat-value">{{ baseline.stockoutTimes }}</div>
-          <div class="stat-label">近 90 天断货次数</div>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background:#7a6cf0"><el-icon><Money /></el-icon></div>
-        <div>
-          <div class="stat-value">{{ wan(baseline.excessValue) }}</div>
-          <div class="stat-label">平均积压金额（元）</div>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background:#118a9c"><el-icon><AlarmClock /></el-icon></div>
-        <div>
-          <div class="stat-value">{{ spd.expiryRows.length }}</div>
-          <div class="stat-label">近效期 / 过期批次</div>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background:#12a77a"><el-icon><Postcard /></el-icon></div>
-        <div>
-          <div class="stat-value">{{ spd.traceStats.closureRate }}<small>%</small></div>
-          <div class="stat-label">高值耗材扫码闭环率</div>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background:#e49a23"><el-icon><Box /></el-icon></div>
-        <div>
-          <div class="stat-value">{{ wan(needAmount) }}</div>
-          <div class="stat-label">本轮建议补货金额</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="dash-grid dash-grid-main">
-      <div class="card chart-card">
+    <div class="bento-grid">
+      <article class="card bento-card bento-consumption">
         <div class="panel-head">
           <div>
-            <span class="panel-kicker">CONSUMPTION PULSE</span>
+            <span class="panel-kicker">CONSUMPTION PULSE / 01</span>
             <h3>近 30 天科室扫码领用金额</h3>
           </div>
           <span class="panel-badge">按日出库</span>
         </div>
-        <EChart :option="trendOption" height="292px" />
-      </div>
+        <EChart :option="trendOption" height="318px" />
+      </article>
 
-      <div class="card chart-card">
+      <article class="card bento-card bento-dept">
         <div class="panel-head">
           <div>
-            <span class="panel-kicker">DEPARTMENT RANKING</span>
+            <span class="panel-kicker">DEPARTMENT RANKING / 02</span>
             <h3>科室消耗金额 TOP10</h3>
           </div>
           <span class="panel-badge mint">元</span>
         </div>
-        <EChart :option="deptOption" height="292px" />
-      </div>
-    </div>
+        <EChart :option="deptOption" height="318px" />
+      </article>
 
-    <div class="dash-grid dash-grid-secondary">
-      <div class="card chart-card">
+      <article class="card bento-card bento-risk">
         <div class="panel-head">
           <div>
-            <span class="panel-kicker">DUAL METRICS</span>
-            <h3>断货次数与积压金额对比</h3>
+            <span class="panel-kicker">DUAL METRICS / 03</span>
+            <h3>断货次数与积压金额</h3>
           </div>
           <span class="panel-badge warn">TOP10 科室</span>
         </div>
-        <EChart :option="riskOption" height="284px" />
-      </div>
+        <EChart :option="riskOption" height="288px" />
+      </article>
 
-      <div class="card expiry-card">
+      <article class="card bento-card bento-expiry">
         <div class="panel-head">
           <div>
-            <span class="panel-kicker">EXPIRY RADAR</span>
-            <h3>近效期与过期批次预警</h3>
+            <span class="panel-kicker">EXPIRY RADAR / 04</span>
+            <h3>近效期与过期批次</h3>
           </div>
           <el-button link type="primary" @click="go('/expiry')">全部预警</el-button>
         </div>
@@ -213,20 +136,20 @@
           </div>
           <div v-if="!spd.expiryRows.length" class="expiry-empty">暂无近效期预警，库存状态良好。</div>
         </div>
-      </div>
+      </article>
     </div>
 
-    <div class="card">
+    <article class="card signal-table">
       <div class="panel-head table-head">
         <div>
-          <span class="panel-kicker">REPLENISHMENT SIGNALS</span>
-          <h3>定数补货建议 TOP10</h3>
+          <span class="panel-kicker">REPLENISHMENT SIGNALS / 05</span>
+          <h3>定数补货信号 TOP10</h3>
         </div>
         <div class="table-head-actions">
           <span class="table-summary">
             共 <b>{{ needRows.length }}</b> 个品种触发 · 建议金额 <b>{{ money(needAmount) }}</b>
           </span>
-          <el-button type="primary" plain size="small" @click="go('/replenishment')">策略对比</el-button>
+          <el-button type="primary" plain size="small" @click="go('/replenishment')">进入补货指挥</el-button>
         </div>
       </div>
 
@@ -249,7 +172,7 @@
         </el-table-column>
         <el-table-column prop="reason" label="触发原因" min-width="220" show-overflow-tooltip />
       </el-table>
-    </div>
+    </article>
   </div>
 </template>
 
@@ -257,13 +180,12 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import {
-  OfficeBuilding, Files, Refresh, Warning, Money, AlarmClock, Postcard, Box, Right, RefreshRight
-} from '@element-plus/icons-vue'
 import { useSpdStore } from '../stores/spd'
 import { useAuthStore } from '../stores/auth'
 import EChart from '../components/EChart.vue'
+import SupplyScene from '../components/SupplyScene.vue'
 import { money, wan, qtyText } from '../utils/format'
+import { backtestAccuracy } from '../utils/replenishment'
 
 const spd = useSpdStore()
 const auth = useAuthStore()
@@ -273,6 +195,7 @@ const planRows = ref([])
 const baseline = computed(() => spd.baselineMetrics)
 const needRows = computed(() => planRows.value.filter((r) => r.suggestQty > 0))
 const needAmount = computed(() => needRows.value.reduce((s, r) => s + r.suggestValue, 0))
+const accuracy = computed(() => backtestAccuracy(planRows.value, spd.consumption, spd.params, 7))
 
 const greeting = computed(() => {
   const hour = new Date().getHours()
@@ -290,7 +213,21 @@ const dateLabel = computed(() => {
   return `${now.getMonth() + 1} 月 ${now.getDate()} 日 · 周${week}`
 })
 
-const gaugeDash = computed(() => ((spd.traceStats.closureRate / 100) * 389.6).toFixed(1))
+const clockText = computed(() => {
+  const now = new Date()
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+})
+
+const telemetryItems = computed(() => [
+  { label: '科室节点', value: spd.departments.length, note: '二级库在线', tone: 'cyan' },
+  { label: '耗材品规', value: spd.materials.length, note: '主数据同步', tone: 'cyan' },
+  { label: '待补品种', value: spd.lowStockRows.length, note: '低于补货点', tone: 'amber' },
+  { label: '近 90 日断货', value: baseline.value.stockoutTimes, note: '累计次数', tone: 'red' },
+  { label: '平均积压', value: wan(baseline.value.excessValue), note: '资金占用', tone: 'violet' },
+  { label: '效期预警', value: spd.expiryRows.length, note: '批次待处置', tone: 'amber' },
+  { label: '扫码闭环', value: spd.traceStats.closureRate + '%', note: '高值耗材', tone: 'mint' },
+  { label: '建议补货', value: wan(needAmount.value), note: '本轮金额', tone: 'mint' }
+])
 
 onMounted(async () => {
   if (!spd.ready) await spd.load()
@@ -300,7 +237,7 @@ onMounted(async () => {
 function refresh() {
   spd.load().then(() => {
     planRows.value = spd.plan()
-    ElMessage.success('数据快照已刷新')
+    ElMessage.success('运行快照已同步')
   })
 }
 
@@ -507,178 +444,252 @@ const riskOption = computed(() => {
 
 <style scoped>
 .dash-page {
-  padding-top: 10px;
+  padding-top: 2px;
 }
 
 /* --------------------------------------------------------------------------
-   Hero
+   Spatial hero
    -------------------------------------------------------------------------- */
 
-.hero {
+.spatial-hero {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.7fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 0.9fr) minmax(460px, 1.1fr);
   align-items: center;
-  min-height: 310px;
-  margin-bottom: 20px;
-  padding: 32px 38px;
+  min-height: 476px;
+  margin-bottom: 18px;
+  padding: 38px 30px 34px 44px;
   border-radius: 34px;
   overflow: hidden;
+  color: #eaf9ff;
   background:
-    radial-gradient(90% 140% at 92% 6%, rgba(82, 194, 255, 0.22), transparent 56%),
-    radial-gradient(70% 130% at 18% 100%, rgba(129, 111, 255, 0.11), transparent 62%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.4) 52%, rgba(244, 253, 255, 0.6) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+    radial-gradient(100% 130% at 91% 9%, rgba(55, 191, 245, 0.24), transparent 50%),
+    radial-gradient(80% 130% at 15% 95%, rgba(116, 95, 255, 0.14), transparent 58%),
+    linear-gradient(130deg, #041521 0%, #08283a 42%, #0a2033 72%, #071a2b 100%);
+  border: 1px solid rgba(132, 218, 255, 0.2);
   box-shadow:
-    0 40px 90px -38px rgba(17, 71, 114, 0.35),
-    0 8px 26px -18px rgba(18, 73, 114, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(30px) saturate(155%);
-  -webkit-backdrop-filter: blur(30px) saturate(155%);
+    0 50px 100px -44px rgba(1, 25, 43, 0.8),
+    0 12px 34px -22px rgba(2, 31, 51, 0.55),
+    inset 0 1px 0 rgba(205, 247, 255, 0.18);
 }
 
-.hero::before {
+.spatial-hero::before {
   content: '';
   position: absolute;
   z-index: -1;
-  width: 560px;
-  height: 560px;
-  right: -190px;
-  top: -260px;
-  border-radius: 50%;
-  border: 1px solid rgba(75, 172, 232, 0.12);
-  box-shadow:
-    0 0 0 60px rgba(83, 177, 234, 0.035),
-    0 0 0 120px rgba(83, 177, 234, 0.022);
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(118, 213, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(118, 213, 255, 0.04) 1px, transparent 1px);
+  background-size: 54px 54px;
+  mask-image: radial-gradient(ellipse 86% 76% at 60% 40%, #000 8%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 86% 76% at 60% 40%, #000 8%, transparent 78%);
   pointer-events: none;
 }
 
-.hero::after {
-  content: 'SPD';
+.spatial-hero::after {
+  content: '';
   position: absolute;
   z-index: -1;
-  right: 22px;
-  bottom: -56px;
-  font-family: "Bahnschrift", "DIN Alternate", sans-serif;
-  font-size: 210px;
-  font-weight: 800;
-  letter-spacing: -0.08em;
-  color: rgba(22, 103, 171, 0.035);
+  width: 620px;
+  height: 620px;
+  right: -210px;
+  top: -310px;
+  border-radius: 50%;
+  border: 1px solid rgba(115, 223, 255, 0.1);
+  box-shadow:
+    0 0 0 72px rgba(115, 223, 255, 0.025),
+    0 0 0 148px rgba(115, 223, 255, 0.015);
   pointer-events: none;
 }
 
-.hero-content {
+.hero-copy {
   position: relative;
-  z-index: 2;
-  min-width: 0;
+  z-index: 4;
+  max-width: 640px;
 }
 
-.hero-eyebrow {
+.hero-topline {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 9.5px;
-  font-weight: 620;
-  letter-spacing: 0.08em;
-  color: #6d899f;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  color: rgba(151, 211, 237, 0.58);
   flex-wrap: wrap;
 }
 
 .hero-live {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   padding: 4px 9px;
   border-radius: 999px;
-  font-size: 8.5px;
-  font-weight: 750;
-  letter-spacing: 0.14em;
-  color: #0b7a60;
-  background: rgba(214, 249, 237, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  font-size: 7.5px;
+  letter-spacing: 0.15em;
+  color: #79f4cc;
+  background: rgba(57, 219, 178, 0.08);
+  border: 1px solid rgba(103, 239, 203, 0.17);
 }
 
-.hero-live .status-dot {
-  width: 5px;
-  height: 5px;
+.hero-live i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #69f0c4;
+  box-shadow: 0 0 9px rgba(105, 240, 196, 0.9);
+  animation: live-pulse 2.4s ease-in-out infinite;
 }
 
-.hero-sep {
+.hero-divider {
   width: 1px;
-  height: 9px;
-  background: rgba(84, 123, 155, 0.24);
+  height: 8px;
+  background: rgba(138, 201, 228, 0.2);
 }
 
-.hero-title {
-  margin: 18px 0 0;
-  color: #102d47;
-  font-size: clamp(30px, 3.1vw, 43px);
-  font-weight: 790;
-  line-height: 1.2;
-  letter-spacing: -0.045em;
+.hero-copy h1 {
+  margin: 22px 0 0;
+  font-size: clamp(34px, 3.1vw, 50px);
+  font-weight: 780;
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+  color: #f2fcff;
 }
 
-.hero-title em {
+.hero-copy h1 > span {
+  display: inline-block;
+  font-size: 0.55em;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: rgba(171, 225, 247, 0.62);
+  margin-bottom: 5px;
+}
+
+.hero-copy h1 em {
   font-style: normal;
-  background: linear-gradient(100deg, #0c5fc9 0%, #158ed8 48%, #16b3a9 100%);
+  background: linear-gradient(100deg, #8defff 0%, #53bcff 38%, #77a4ff 72%, #8d89ff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 22px rgba(72, 183, 255, 0.18));
 }
 
 .hero-desc {
-  max-width: 700px;
-  margin: 14px 0 0;
+  max-width: 480px;
+  margin: 18px 0 0;
   font-size: 12px;
-  line-height: 1.85;
-  color: #56758e;
+  line-height: 1.9;
+  color: rgba(167, 212, 234, 0.67);
 }
 
 .hero-actions {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 21px;
+  margin-top: 26px;
   flex-wrap: wrap;
 }
 
-.hero-actions :deep(.el-button) {
-  min-height: 40px;
+.hero-action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px;
   border-radius: 13px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    transform 0.5s var(--spd-ease-spring),
+    box-shadow 0.35s ease,
+    background 0.3s ease;
 }
 
-.hero-actions :deep(.el-button .el-icon) {
-  margin-left: 6px;
+.hero-action:hover {
+  transform: translateY(-2px);
+}
+
+.hero-action.primary {
+  color: #062331;
+  background: linear-gradient(135deg, #8cecf8, #5cc8ff 48%, #80a9ff);
+  border-color: rgba(213, 252, 255, 0.54);
+  box-shadow:
+    0 16px 34px -16px rgba(68, 192, 255, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.hero-action.primary:hover {
+  box-shadow:
+    0 20px 42px -15px rgba(68, 192, 255, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+.action-arrow {
+  font-style: normal;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.hero-action.ghost {
+  color: rgba(223, 246, 255, 0.82);
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(147, 222, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(205, 249, 255, 0.09);
+  backdrop-filter: blur(10px);
+}
+
+.hero-action.ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(147, 222, 255, 0.28);
+}
+
+.action-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #55e3bc;
+  box-shadow: 0 0 8px rgba(85, 227, 188, 0.8);
 }
 
 .hero-refresh {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 7px 9px;
   border: none;
   background: transparent;
-  padding: 7px 8px;
-  border-radius: 9px;
-  color: #6a869b;
-  font-size: 10.5px;
+  color: rgba(154, 206, 230, 0.46);
+  font-family: inherit;
+  font-size: 9.5px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: color 0.3s ease;
 }
 
 .hero-refresh:hover {
-  color: #0f5fb4;
-  background: rgba(255, 255, 255, 0.45);
+  color: rgba(205, 242, 255, 0.85);
+}
+
+.refresh-glyph {
+  font-size: 13px;
 }
 
 .hero-meta {
   display: flex;
+  flex-wrap: wrap;
   gap: 18px;
   margin-top: 24px;
-  flex-wrap: wrap;
-  font-size: 10px;
-  color: #728da2;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 8px;
+  letter-spacing: 0.03em;
+  color: rgba(143, 199, 223, 0.52);
 }
 
 .hero-meta span {
@@ -687,239 +698,206 @@ const riskOption = computed(() => {
   gap: 6px;
 }
 
-.meta-dot {
-  width: 5px;
-  height: 5px;
+.meta-node {
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
+  background: #54c9ff;
+  box-shadow: 0 0 7px rgba(84, 201, 255, 0.8);
 }
 
-.meta-dot.cyan { background: #2d9bea; box-shadow: 0 0 7px rgba(45, 155, 234, 0.7); }
-.meta-dot.mint { background: #27c79b; box-shadow: 0 0 7px rgba(39, 199, 155, 0.7); }
-.meta-dot.amber { background: #e8a438; box-shadow: 0 0 7px rgba(232, 164, 56, 0.7); }
+.meta-node.mint { background: #53e6bd; box-shadow: 0 0 7px rgba(83, 230, 189, 0.8); }
+.meta-node.amber { background: #f1bd63; box-shadow: 0 0 7px rgba(241, 189, 99, 0.8); }
 
-.hero-side {
+.hero-scene {
   position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+  z-index: 3;
+  height: 440px;
+  min-width: 0;
 }
 
-.hero-orb {
-  position: relative;
-  width: 214px;
-  height: 214px;
-  display: grid;
-  place-items: center;
-}
-
-.hero-ring {
+.hero-frame {
   position: absolute;
-  border-radius: 50%;
-  border: 1px solid rgba(74, 166, 225, 0.16);
-}
-
-.ring-a {
-  inset: 0;
-  border-style: dashed;
-  animation: ring-turn 40s linear infinite;
-}
-
-.ring-b {
-  inset: 16px;
-  border-color: rgba(90, 183, 235, 0.2);
-  animation: ring-turn 28s linear infinite reverse;
-}
-
-.ring-c {
-  inset: 31px;
-  border-color: rgba(67, 178, 218, 0.1);
-}
-
-.hero-glow {
-  position: absolute;
-  inset: 38px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.88), rgba(196, 239, 255, 0.34) 40%, rgba(102, 177, 255, 0.12) 66%, transparent 74%);
-  box-shadow:
-    0 20px 55px -24px rgba(28, 122, 201, 0.46),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(12px);
-  animation: orb-float 7s ease-in-out infinite;
-}
-
-.gauge {
-  position: relative;
-  width: 172px;
-  height: 172px;
-  display: grid;
-  place-items: center;
-}
-
-.gauge-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.gauge-track {
-  fill: none;
-  stroke: rgba(54, 112, 156, 0.1);
-  stroke-width: 7;
-}
-
-.gauge-progress {
-  fill: none;
-  stroke: url(#gaugeGrad);
-  stroke-width: 7;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 7px rgba(55, 166, 246, 0.66));
-  transition: stroke-dasharray 1.4s var(--spd-ease-spring);
-}
-
-.gauge-center {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.gauge-center strong {
-  font-size: 42px;
-  font-weight: 760;
-  line-height: 1;
-  letter-spacing: -0.045em;
-  color: #113a5d;
-  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6);
-}
-
-.gauge-center strong small {
-  margin-left: 1px;
-  font-size: 17px;
-  font-weight: 650;
-  color: #3f7195;
-}
-
-.gauge-center span {
-  margin-top: 7px;
-  font-size: 9px;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  color: #7590a5;
-}
-
-.orb-particle {
-  position: absolute;
-  border-radius: 50%;
-}
-
-.particle-a {
-  width: 8px;
-  height: 8px;
-  top: 15px;
+  z-index: 5;
   left: 44px;
-  background: #6edcff;
-  box-shadow: 0 0 14px rgba(110, 220, 255, 0.9);
-  animation: particle-glow 4s ease-in-out infinite;
-}
-
-.particle-b {
-  width: 6px;
-  height: 6px;
-  right: 25px;
-  top: 96px;
-  background: #a598ff;
-  box-shadow: 0 0 12px rgba(165, 152, 255, 0.9);
-  animation: particle-glow 5s ease-in-out infinite 0.7s;
-}
-
-.particle-c {
-  width: 5px;
-  height: 5px;
-  left: 76px;
-  bottom: 8px;
-  background: #4fe5bd;
-  box-shadow: 0 0 11px rgba(79, 229, 189, 0.9);
-  animation: particle-glow 4.6s ease-in-out infinite 1.2s;
-}
-
-.hero-orb-caption {
+  right: 30px;
+  bottom: 16px;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 5px;
-  text-align: center;
+  gap: 10px;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 6.5px;
+  letter-spacing: 0.16em;
+  color: rgba(124, 193, 220, 0.28);
+  pointer-events: none;
 }
 
-.hero-orb-caption > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 9px;
-  color: #6f8a9f;
-}
-
-.hero-orb-caption .status-dot {
-  width: 5px;
-  height: 5px;
-}
-
-.hero-orb-caption strong {
-  font-size: 10.5px;
-  font-weight: 600;
-  color: #315a78;
-}
-
-.hero-orb-caption strong i {
-  font-style: normal;
-  color: #91a6b6;
+.frame-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(112, 206, 240, 0.2), transparent);
 }
 
 /* --------------------------------------------------------------------------
-   Metrics & grids
+   Telemetry strip
    -------------------------------------------------------------------------- */
 
-.dashboard-stats {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 13px;
+.telemetry {
+  position: relative;
+  margin-bottom: 18px;
+  border-radius: 24px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.64), rgba(255, 255, 255, 0.34));
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  box-shadow:
+    0 24px 54px -34px rgba(19, 73, 114, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(26px) saturate(155%);
+  -webkit-backdrop-filter: blur(26px) saturate(155%);
+  padding: 14px 6px 4px;
+  overflow: hidden;
 }
 
-.dashboard-stats .stat-card {
-  min-height: 94px;
+.telemetry::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
 }
 
-.dashboard-stats .stat-value small {
-  margin-left: 1px;
-  font-size: 16px;
+.telemetry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 18px 11px;
+  border-bottom: 1px solid rgba(68, 114, 151, 0.09);
+}
+
+.telemetry-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 7.5px;
   font-weight: 650;
-  color: #55768f;
+  letter-spacing: 0.16em;
+  color: #6f8ca2;
 }
 
-.dash-grid {
+.telemetry-kicker i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #2bd3a0;
+  box-shadow: 0 0 8px rgba(43, 211, 160, 0.8);
+  animation: live-pulse 2.4s ease-in-out infinite;
+}
+
+.telemetry-meta {
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 6.5px;
+  letter-spacing: 0.13em;
+  color: #9cafbe;
+}
+
+.telemetry-grid {
   display: grid;
-  gap: 20px;
-  margin-bottom: 20px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
 }
 
-.dash-grid-main {
-  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
-}
-
-.dash-grid-secondary {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
-}
-
-.chart-card,
-.expiry-card {
-  margin-bottom: 0;
+.telemetry-item {
+  position: relative;
   min-width: 0;
+  padding: 13px 16px 14px;
+  border-left: 1px solid rgba(64, 112, 149, 0.08);
+  transition: background 0.35s ease;
 }
+
+.telemetry-item:first-child {
+  border-left: none;
+}
+
+.telemetry-item:hover {
+  background: rgba(255, 255, 255, 0.36);
+}
+
+.telemetry-label {
+  display: block;
+  font-size: 9px;
+  font-weight: 560;
+  letter-spacing: 0.04em;
+  color: #7b93a6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.telemetry-value {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(20px, 1.65vw, 27px);
+  font-weight: 730;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: #123550;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.telemetry-item.cyan .telemetry-value { color: #155c8f; }
+.telemetry-item.mint .telemetry-value { color: #0d725d; }
+.telemetry-item.amber .telemetry-value { color: #9b6711; }
+.telemetry-item.red .telemetry-value { color: #a93f3f; }
+.telemetry-item.violet .telemetry-value { color: #5f53b7; }
+
+.telemetry-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 7.5px;
+  letter-spacing: 0.04em;
+  color: #93a6b6;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Bento
+   -------------------------------------------------------------------------- */
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.bento-card {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  transform-style: preserve-3d;
+  overflow: hidden;
+}
+
+.bento-card::after {
+  content: '';
+  position: absolute;
+  width: 240px;
+  height: 160px;
+  right: -80px;
+  top: -80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(76, 189, 255, 0.12), transparent 70%);
+  pointer-events: none;
+}
+
+.bento-consumption { grid-column: span 7; }
+.bento-dept { grid-column: span 5; }
+.bento-risk { grid-column: span 5; }
+.bento-expiry { grid-column: span 7; }
 
 .panel-head {
   display: flex;
@@ -930,7 +908,7 @@ const riskOption = computed(() => {
 }
 
 .panel-head h3 {
-  margin: 3px 0 0;
+  margin: 4px 0 0;
   font-size: 14.5px;
   font-weight: 710;
   letter-spacing: -0.015em;
@@ -939,17 +917,18 @@ const riskOption = computed(() => {
 
 .panel-kicker {
   display: block;
-  font-size: 7.5px;
-  font-weight: 730;
-  letter-spacing: 0.17em;
-  color: #88a0b3;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 7px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  color: #8ba1b2;
 }
 
 .panel-badge {
   flex: none;
   padding: 4px 9px;
   border-radius: 999px;
-  font-size: 8.5px;
+  font-size: 8px;
   font-weight: 650;
   letter-spacing: 0.05em;
   color: #3c7197;
@@ -967,7 +946,7 @@ const riskOption = computed(() => {
   background: rgba(255, 240, 205, 0.42);
 }
 
-/* Expiry list */
+/* Expiry */
 .expiry-list {
   display: flex;
   flex-direction: column;
@@ -979,7 +958,7 @@ const riskOption = computed(() => {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 48px;
+  min-height: 49px;
   padding: 7px 9px 7px 12px;
   border-radius: 12px;
   border: 1px solid transparent;
@@ -996,7 +975,7 @@ const riskOption = computed(() => {
 }
 
 .expiry-beacon {
-  width: 5px;
+  width: 4px;
   height: 22px;
   flex: none;
   border-radius: 99px;
@@ -1099,6 +1078,11 @@ const riskOption = computed(() => {
 }
 
 /* Table */
+.signal-table {
+  position: relative;
+  min-width: 0;
+}
+
 .table-head {
   align-items: center;
   margin-bottom: 13px;
@@ -1130,62 +1114,105 @@ const riskOption = computed(() => {
   font-weight: 720;
 }
 
-@keyframes ring-turn {
-  to { transform: rotate(360deg); }
+@keyframes live-pulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); }
 }
 
-@keyframes orb-float {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-5px) scale(1.015); }
-}
-
-@keyframes particle-glow {
-  0%, 100% { opacity: 0.45; transform: scale(0.88); }
-  50% { opacity: 1; transform: scale(1.18); }
-}
-
-@media (max-width: 1320px) {
-  .hero {
-    grid-template-columns: minmax(0, 1.45fr) minmax(250px, 0.66fr);
-    padding: 28px 30px;
-  }
-  .dashboard-stats {
+@media (max-width: 1500px) {
+  .telemetry-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-}
-
-@media (max-width: 1160px) {
-  .dash-grid-main,
-  .dash-grid-secondary {
-    grid-template-columns: 1fr;
+  .telemetry-item:nth-child(4n + 1) {
+    border-left: none;
   }
-  .expiry-item {
-    min-height: 52px;
+  .telemetry-item:nth-child(n + 5) {
+    border-top: 1px solid rgba(64, 112, 149, 0.08);
   }
 }
 
-@media (max-width: 980px) {
-  .hero {
+@media (max-width: 1260px) {
+  .spatial-hero {
+    grid-template-columns: minmax(0, 0.92fr) minmax(370px, 1.08fr);
+    min-height: 446px;
+    padding: 32px 24px 30px 32px;
+  }
+  .hero-copy h1 {
+    font-size: 38px;
+  }
+  .hero-scene {
+    height: 400px;
+  }
+}
+
+@media (max-width: 1120px) {
+  .spatial-hero {
     grid-template-columns: 1fr;
+    gap: 0;
     min-height: 0;
-    padding: 24px;
-    border-radius: 27px;
+    padding: 30px 28px 16px;
   }
-  .hero-side {
+  .hero-copy {
+    max-width: 100%;
+  }
+  .hero-scene {
+    height: 410px;
+    margin-top: -8px;
+  }
+  .hero-frame {
     display: none;
   }
-  .hero-title {
-    font-size: 28px;
+  .bento-consumption,
+  .bento-dept,
+  .bento-risk,
+  .bento-expiry {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 760px) {
+  .spatial-hero {
+    padding: 24px 18px 8px;
+    border-radius: 26px;
+  }
+  .hero-copy h1 {
+    font-size: 31px;
+  }
+  .hero-desc {
+    font-size: 11px;
   }
   .hero-meta {
-    gap: 11px;
+    gap: 10px;
     margin-top: 18px;
+    font-size: 7px;
   }
-  .dashboard-stats {
+  .hero-scene {
+    height: 340px;
+  }
+  .telemetry-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .dashboard-stats .stat-card {
-    min-height: 86px;
+  .telemetry-item:nth-child(odd) {
+    border-left: none;
+  }
+  .telemetry-item:nth-child(n + 3) {
+    border-top: 1px solid rgba(64, 112, 149, 0.08);
+  }
+  .telemetry-item {
+    padding: 11px 12px;
+  }
+  .telemetry-value {
+    font-size: 21px;
+  }
+  .telemetry-head {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .telemetry-meta {
+    display: none;
+  }
+  .bento-grid {
+    gap: 14px;
   }
   .table-head {
     align-items: flex-start;
@@ -1195,36 +1222,27 @@ const riskOption = computed(() => {
     width: 100%;
     justify-content: space-between;
   }
+  .table-summary {
+    display: none;
+  }
 }
 
-@media (max-width: 560px) {
-  .hero {
-    padding: 21px 18px;
+@media (max-width: 480px) {
+  .hero-copy h1 {
+    font-size: 27px;
   }
-  .hero-title {
-    font-size: 24px;
+  .hero-action {
+    min-height: 41px;
+    padding: 0 14px;
   }
-  .hero-eyebrow {
-    font-size: 8px;
-  }
-  .hero-desc {
-    font-size: 11px;
-  }
-  .dashboard-stats {
-    grid-template-columns: 1fr;
-  }
-  .dashboard-stats .stat-card {
-    min-height: 80px;
-  }
-  .expiry-item {
-    gap: 8px;
-    padding-left: 9px;
+  .hero-refresh {
+    display: none;
   }
   .expiry-tag {
     display: none;
   }
-  .table-summary {
-    display: none;
+  .hero-scene {
+    height: 300px;
   }
 }
 </style>

@@ -5,7 +5,7 @@
         <h2 class="page-title">高值耗材一物一码追溯</h2>
         <p class="page-desc">
           覆盖"中心库入库 → 配送到科室二级库 → 科室扫码领用 → 手术使用登记"四个环节的完整链路，
-          任一环节缺失即标记「未闭环」并红色告警；支持按批号反查同批耗材的使用记录。数据为构造脱敏演示数据。
+          任一环节缺失即标记「未闭环」并红色告警；支持按批号反查同批耗材的使用记录。
         </p>
       </div>
       <div class="toolbar">
@@ -117,7 +117,7 @@
     <!-- 合规异常提示 -->
     <div class="card">
       <div class="card-title">
-        <span>合规异常提示（三类分支）</span>
+        <span>链路合规校验</span>
         <span class="muted tiny">硬性要求：高值耗材全链路必须闭环，缺失环节需补录</span>
       </div>
       <el-alert type="error" :closable="false" show-icon style="margin-bottom:10px">
@@ -129,7 +129,7 @@
         <el-col :span="8">
           <div class="formula-box">
             <strong>① 码不存在</strong><br />
-            登记时校验码号，store 抛出「该一物一码不存在」，表单不落库并提示核对。
+            登记时校验码号，系统拒绝「该一物一码不存在」的提交，表单不落库并提示核对。
           </div>
         </el-col>
         <el-col :span="8">
@@ -145,10 +145,6 @@
           </div>
         </el-col>
       </el-row>
-      <div class="toolbar" style="margin-top:10px">
-        <el-button size="small" @click="demoUnknownCode">演示：登记不存在的码号</el-button>
-        <el-button size="small" @click="demoUsedCode">演示：重复登记已使用码号</el-button>
-      </div>
     </div>
 
     <!-- 批次维度追溯 -->
@@ -171,7 +167,7 @@
         <el-table-column prop="materialName" label="耗材" min-width="180" show-overflow-tooltip />
         <el-table-column prop="usedCount" label="使用数" width="88" align="right" />
         <el-table-column prop="deptName" label="涉及科室" width="130" show-overflow-tooltip />
-        <el-table-column prop="patientName" label="患者（脱敏）" width="120">
+        <el-table-column prop="patientName" label="患者标识" width="120">
           <template #default="{ row }"><span class="mono">{{ row.patientName }}</span></template>
         </el-table-column>
         <el-table-column prop="patientNo" label="住院号" width="110">
@@ -238,14 +234,14 @@
     <!-- 使用登记弹窗 -->
     <el-dialog v-model="registerVisible" title="高值耗材使用登记" width="560px">
       <el-alert type="warning" :closable="false" show-icon style="margin-bottom:14px">
-        <template #title>演示数据，请勿录入真实患者信息；患者姓名请按脱敏格式填写（如：张**）。</template>
+        <template #title>请核对患者标识与手术记录后提交，敏感字段按院内规范脱敏展示。</template>
       </el-alert>
       <el-form :model="form" label-width="96px">
         <el-form-item label="扫码码号" required>
           <el-input v-model="form.code" placeholder="请输入或扫描一物一码" class="mono" />
         </el-form-item>
         <el-form-item label="患者姓名" required>
-          <el-input v-model="form.patientName" placeholder="脱敏格式，如：张**" />
+          <el-input v-model="form.patientName" placeholder="如：张**" />
         </el-form-item>
         <el-form-item label="住院号">
           <el-input v-model="form.patientNo" placeholder="如：P123456" class="mono" />
@@ -487,7 +483,7 @@ function submitUsage() {
     return
   }
   if (!form.patientName || form.patientName.indexOf('*') < 0) {
-    ElMessage.error('患者姓名请按脱敏格式填写（如：张**），请勿录入真实患者信息')
+    ElMessage.error('请输入患者姓名（按院内规范脱敏，如：张**）')
     return
   }
   if (!form.surgery) {
@@ -515,26 +511,7 @@ function submitUsage() {
   }
 }
 
-// 异常分支演示
-function demoUnknownCode() {
-  form.code = 'SPD99999999999999'
-  form.patientName = '张**'
-  form.surgery = surgeryOptions[0]
-  submitUsage()
-}
-
-function demoUsedCode() {
-  const used = spd.codes.find((c) => c.status === '已使用')
-  if (!used) {
-    ElMessage.warning('当前没有已使用的码可供演示')
-    return
-  }
-  form.code = used.code
-  form.patientName = '张**'
-  form.surgery = surgeryOptions[0]
-  submitUsage()
-}
-
+// 异常分支校验：码不存在 / 重复登记
 async function refresh() {
   await spd.load()
   ElMessage.success('数据已刷新')

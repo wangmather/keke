@@ -7,89 +7,109 @@
       @click="mobileOpen = false"
     ></button>
 
-    <aside class="aside" :class="{ 'is-open': mobileOpen }">
-      <div class="aside-aurora" aria-hidden="true"></div>
-      <div class="aside-grid" aria-hidden="true"></div>
+    <aside class="dock" :class="{ 'is-open': mobileOpen }">
+      <div class="dock-rail">
+        <div class="dock-aurora" aria-hidden="true"></div>
+        <div class="dock-grid" aria-hidden="true"></div>
 
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <span class="brand-ring"></span>
-          <span class="brand-cross"><i></i><i></i></span>
-          <span class="brand-pulse"></span>
-        </div>
-        <div class="brand-copy">
-          <div class="brand-title">SPD <span>云枢</span></div>
-          <div class="brand-sub">科室耗材二级库 · 院内物流</div>
-        </div>
-      </div>
-
-      <div class="nav-label">
-        <span>OPERATIONS</span>
-        <span class="nav-label-line"></span>
-      </div>
-
-      <nav class="menu" aria-label="主导航">
-        <router-link
-          v-for="(item, index) in menus"
-          :key="item.path"
-          :to="item.path"
-          class="menu-item"
-          :style="{ '--delay': index * 32 + 'ms' }"
-          @click="mobileOpen = false"
-        >
-          <span class="menu-icon">
-            <el-icon><component :is="item.icon" /></el-icon>
+        <router-link to="/dashboard" class="dock-brand" @click="mobileOpen = false">
+          <span class="brand-mark">
+            <span class="brand-orbit"></span>
+            <span class="brand-cross"><i></i><i></i></span>
+            <span class="brand-pulse"></span>
           </span>
-          <span class="menu-label">{{ item.title }}</span>
-          <span class="menu-spark" aria-hidden="true"></span>
+          <span class="brand-copy">
+            <strong>SPD <em>云枢</em></strong>
+            <small>CLINICAL SUPPLY</small>
+          </span>
         </router-link>
-      </nav>
 
-      <div class="aside-insight">
-        <div class="insight-orb"><el-icon><DataLine /></el-icon></div>
-        <div>
-          <strong>双指标补货策略</strong>
-          <span>断货次数 × 积压金额</span>
-        </div>
-      </div>
+        <div class="dock-divider"><i></i></div>
 
-      <div class="aside-footer">
-        <div class="foot-status">
-          <span class="status-dot"></span>
-          <span>本地演示 · 脱敏数据</span>
-        </div>
-        <div class="foot-meta">
-          <span>T20</span>
-          <span class="foot-divider"></span>
-          <span>v0.2 CLOUD</span>
+        <nav class="dock-nav" aria-label="主导航">
+          <router-link
+            v-for="(item, index) in menus"
+            :key="item.path"
+            :to="item.path"
+            class="dock-item"
+            :style="{ '--delay': index * 32 + 'ms' }"
+            :title="item.title"
+            @click="mobileOpen = false"
+          >
+            <span class="dock-icon">
+              <el-icon><component :is="item.icon" /></el-icon>
+            </span>
+            <span class="dock-text">{{ item.title }}</span>
+            <span class="dock-spark"></span>
+          </router-link>
+        </nav>
+
+        <div class="dock-bottom">
+          <div class="dock-readout">
+            <span class="status-dot"></span>
+            <div>
+              <strong>链路在线</strong>
+              <small>ALL NODES SYNCED</small>
+            </div>
+          </div>
+
+          <el-dropdown trigger="click" placement="right-end" @command="onCommand">
+            <button class="dock-profile" type="button" aria-label="账户菜单">
+              <span class="avatar">{{ initials }}</span>
+              <span class="profile-copy">
+                <strong>{{ auth.user ? auth.user.name : '' }}</strong>
+                <small>{{ auth.roleName }}</small>
+              </span>
+              <el-icon class="profile-caret"><MoreFilled /></el-icon>
+            </button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item disabled>{{ auth.user ? auth.user.name : '' }} · {{ auth.roleName }}</el-dropdown-item>
+                <el-dropdown-item v-if="auth.deptName" disabled>所属科室：{{ auth.deptName }}</el-dropdown-item>
+                <el-dropdown-item divided command="reset">
+                  <el-icon><RefreshLeft /></el-icon>恢复运行基线
+                </el-dropdown-item>
+                <el-dropdown-item command="logout">
+                  <el-icon><SwitchButton /></el-icon>退出安全会话
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </div>
       </div>
     </aside>
 
     <section class="workspace">
-      <header class="topbar">
-        <div class="topbar-left">
+      <header class="commandbar">
+        <div class="command-left">
           <button class="menu-toggle" aria-label="打开导航" @click="mobileOpen = true">
             <el-icon><Menu /></el-icon>
           </button>
-          <div class="crumb">
-            <div class="crumb-eyebrow">
-              <span>CLINICAL LOGISTICS</span>
-              <span class="crumb-slash">/</span>
-              <span>院内供应链控制台</span>
+          <div class="command-index display">{{ pageNumber }}</div>
+          <div class="command-copy">
+            <div class="command-eyebrow">
+              <span class="secure-dot"></span>
+              <span>SECURE CLINICAL NETWORK</span>
+              <i></i>
+              <span>临床供应链控制台</span>
             </div>
-            <div class="crumb-title">{{ $route.meta.title }}</div>
+            <h1>{{ $route.meta.title }}</h1>
           </div>
         </div>
 
-        <div class="topbar-right">
-          <div class="date-chip">
-            <el-icon><Calendar /></el-icon>
-            <span>{{ todayText }}</span>
+        <div class="command-right">
+          <div class="signal-cluster">
+            <span class="signal-label">NODE</span>
+            <strong>A-03</strong>
+            <span class="signal-bars"><i></i><i></i><i></i></span>
+          </div>
+          <div class="date-cluster">
+            <span class="date-day">{{ dateParts.day }}</span>
+            <span class="date-meta">{{ dateParts.month }}<br />{{ dateParts.week }}</span>
           </div>
           <div class="live-chip">
             <span class="status-dot"></span>
-            <span>实时数据</span>
+            <span>实时同步</span>
           </div>
 
           <el-dropdown trigger="click" @command="onCommand">
@@ -106,10 +126,10 @@
                 <el-dropdown-item disabled>{{ auth.user ? auth.user.name : '' }} · {{ auth.roleName }}</el-dropdown-item>
                 <el-dropdown-item v-if="auth.deptName" disabled>所属科室：{{ auth.deptName }}</el-dropdown-item>
                 <el-dropdown-item divided command="reset">
-                  <el-icon><RefreshLeft /></el-icon>重置演示数据
+                  <el-icon><RefreshLeft /></el-icon>恢复运行基线
                 </el-dropdown-item>
                 <el-dropdown-item command="logout">
-                  <el-icon><SwitchButton /></el-icon>退出登录
+                  <el-icon><SwitchButton /></el-icon>退出安全会话
                 </el-dropdown-item>
               </el-dropdown-menu>
             </template>
@@ -117,9 +137,9 @@
         </div>
       </header>
 
-      <main class="main">
+      <main class="main" :style="{ '--page-code': pageNumber }">
         <router-view v-slot="{ Component }">
-          <transition name="page-spring" mode="out-in">
+          <transition name="spatial-shift" mode="out-in">
             <component :is="Component" />
           </transition>
         </router-view>
@@ -130,14 +150,13 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useAuthStore } from '../stores/auth'
 import { useSpdStore } from '../stores/spd'
 
 const auth = useAuthStore()
 const spd = useSpdStore()
-const route = useRoute()
 const router = useRouter()
 const mobileOpen = ref(false)
 
@@ -153,16 +172,24 @@ const ALL_MENUS = [
 ]
 
 const menus = computed(() => ALL_MENUS.filter((m) => auth.menus.includes(m.access)))
-
+const currentIndex = computed(() => {
+  const idx = ALL_MENUS.findIndex((m) => m.path === router.currentRoute.value.path)
+  return idx >= 0 ? idx + 1 : 1
+})
+const pageNumber = computed(() => String(currentIndex.value).padStart(2, '0'))
 const initials = computed(() => {
   const name = auth.user ? auth.user.name : ''
   return name ? name.slice(-2) : 'SP'
 })
 
-const todayText = computed(() => {
+const dateParts = computed(() => {
   const now = new Date()
-  const weekday = ['日', '一', '二', '三', '四', '五', '六'][now.getDay()]
-  return `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} 周${weekday}`
+  const week = ['日', '一', '二', '三', '四', '五', '六'][now.getDay()]
+  return {
+    day: String(now.getDate()).padStart(2, '0'),
+    month: `${now.getMonth() + 1}月`,
+    week: `周${week}`
+  }
 })
 
 function onCommand(cmd) {
@@ -171,14 +198,14 @@ function onCommand(cmd) {
     router.push('/login')
   }
   if (cmd === 'reset') {
-    ElMessageBox.confirm('将清空本地演示数据的操作记录并恢复初始数据，是否继续？', '重置演示数据', {
+    ElMessageBox.confirm('将清空当前操作记录并恢复到初始运行基线，是否继续？', '恢复运行基线', {
       type: 'warning',
-      confirmButtonText: '恢复初始数据',
+      confirmButtonText: '确认恢复',
       cancelButtonText: '取消'
     })
       .then(() => {
         spd.resetDemo()
-        ElMessage.success('演示数据已重置')
+        ElMessage.success('运行基线已恢复')
       })
       .catch(() => {})
   }
@@ -201,82 +228,105 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   position: relative;
   z-index: 1;
   display: flex;
-  gap: 18px;
+  gap: 0;
   height: 100vh;
   height: 100dvh;
-  padding: 18px;
+  padding: 16px 18px 16px 16px;
 }
 
 /* --------------------------------------------------------------------------
-   Sidebar
+   Spatial dock
    -------------------------------------------------------------------------- */
 
-.aside {
+.dock {
   position: relative;
-  isolation: isolate;
-  width: 256px;
+  z-index: 60;
+  width: 86px;
   flex: none;
+}
+
+.dock-rail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 86px;
   display: flex;
   flex-direction: column;
-  padding: 20px 15px 16px;
-  border-radius: 30px;
+  align-items: stretch;
+  padding: 14px 10px 12px;
+  border-radius: 28px;
   overflow: hidden;
-  color: #dcefff;
+  color: #dff6ff;
   background:
-    linear-gradient(166deg, rgba(8, 30, 51, 0.95) 0%, rgba(10, 47, 72, 0.9) 54%, rgba(10, 56, 77, 0.88) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+    linear-gradient(172deg, rgba(5, 23, 39, 0.96) 0%, rgba(8, 43, 62, 0.92) 48%, rgba(8, 36, 54, 0.95) 100%);
+  border: 1px solid rgba(159, 227, 255, 0.18);
   box-shadow:
-    0 36px 80px -36px rgba(5, 37, 63, 0.72),
-    0 10px 28px -18px rgba(5, 37, 63, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(32px) saturate(140%);
-  -webkit-backdrop-filter: blur(32px) saturate(140%);
+    0 38px 80px -38px rgba(2, 25, 42, 0.8),
+    0 8px 26px -14px rgba(3, 28, 45, 0.55),
+    inset 0 1px 0 rgba(203, 246, 255, 0.14);
+  backdrop-filter: blur(34px) saturate(145%);
+  -webkit-backdrop-filter: blur(34px) saturate(145%);
+  transition: width 0.55s var(--spd-ease-spring), box-shadow 0.45s ease;
+  isolation: isolate;
 }
 
-.aside-aurora {
+.dock-rail:hover,
+.dock-rail:focus-within {
+  width: 224px;
+  box-shadow:
+    0 48px 100px -34px rgba(2, 25, 42, 0.84),
+    0 10px 30px -12px rgba(3, 28, 45, 0.6),
+    inset 0 1px 0 rgba(207, 248, 255, 0.18);
+}
+
+.dock-aurora {
   position: absolute;
   z-index: -1;
-  width: 280px;
-  height: 280px;
-  top: -110px;
-  right: -110px;
+  width: 260px;
+  height: 260px;
+  top: -120px;
+  left: -100px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(69, 193, 255, 0.32), rgba(99, 121, 255, 0.12) 46%, transparent 70%);
-  filter: blur(8px);
-  animation: aside-breathe 12s ease-in-out infinite alternate;
+  background: radial-gradient(circle, rgba(61, 196, 255, 0.28), rgba(100, 111, 255, 0.12) 46%, transparent 70%);
+  filter: blur(10px);
+  animation: dock-breathe 13s ease-in-out infinite alternate;
 }
 
-.aside-aurora::after {
+.dock-aurora::after {
   content: '';
   position: absolute;
-  width: 220px;
-  height: 220px;
-  left: -260px;
-  top: 440px;
+  width: 210px;
+  height: 210px;
+  left: -20px;
+  top: 480px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(54, 227, 181, 0.18), transparent 68%);
-  filter: blur(16px);
+  background: radial-gradient(circle, rgba(56, 232, 191, 0.18), transparent 68%);
+  filter: blur(18px);
 }
 
-.aside-grid {
+.dock-grid {
   position: absolute;
   z-index: -1;
   inset: 0;
-  opacity: 0.22;
+  opacity: 0.2;
   background-image:
-    linear-gradient(rgba(157, 222, 255, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(157, 222, 255, 0.1) 1px, transparent 1px);
-  background-size: 38px 38px;
-  mask-image: linear-gradient(180deg, #000, transparent 66%);
-  -webkit-mask-image: linear-gradient(180deg, #000, transparent 66%);
+    linear-gradient(rgba(148, 225, 255, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 225, 255, 0.1) 1px, transparent 1px);
+  background-size: 31px 31px;
+  mask-image: linear-gradient(180deg, #000, transparent 72%);
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 72%);
 }
 
-.brand {
+.dock-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 4px 6px 22px;
-  border-bottom: 1px solid rgba(199, 232, 255, 0.11);
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 4px;
+  text-decoration: none;
+  color: inherit;
+  overflow: hidden;
 }
 
 .brand-mark {
@@ -287,39 +337,36 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   display: grid;
   place-items: center;
   border-radius: 16px;
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04));
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(181, 239, 255, 0.28);
   box-shadow:
-    0 10px 24px -10px rgba(7, 30, 51, 0.8),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(14px);
+    0 12px 26px -10px rgba(3, 25, 42, 0.72),
+    inset 0 1px 0 rgba(232, 253, 255, 0.28);
 }
 
-.brand-ring {
+.brand-orbit {
   position: absolute;
   inset: 5px;
   border-radius: 12px;
-  border: 1px solid rgba(133, 224, 255, 0.22);
+  border: 1px solid rgba(132, 225, 255, 0.2);
 }
 
 .brand-cross {
   position: relative;
   width: 20px;
   height: 20px;
-  filter: drop-shadow(0 0 8px rgba(93, 213, 255, 0.8));
+  filter: drop-shadow(0 0 8px rgba(97, 221, 255, 0.9));
 }
 
 .brand-cross i {
   position: absolute;
   border-radius: 3px;
-  background: linear-gradient(135deg, #a7ecff, #47b4ff);
+  background: linear-gradient(135deg, #b6f1ff, #47beff);
 }
 
 .brand-cross i:first-child {
   width: 20px;
   height: 6px;
-  left: 0;
   top: 7px;
 }
 
@@ -327,231 +374,327 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   width: 6px;
   height: 20px;
   left: 7px;
-  top: 0;
 }
 
 .brand-pulse {
   position: absolute;
   right: 7px;
   top: 7px;
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: #4ff2c1;
   box-shadow: 0 0 8px #4ff2c1;
 }
 
-.brand-title {
-  font-size: 17px;
-  font-weight: 750;
-  letter-spacing: 0.02em;
-  color: #f2fbff;
-  line-height: 1.2;
-}
-
-.brand-title span {
-  color: #82d9ff;
-  font-weight: 560;
-}
-
-.brand-sub {
-  margin-top: 4px;
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
-  color: rgba(185, 217, 238, 0.63);
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.35s ease 0.08s, transform 0.45s var(--spd-ease-spring) 0.08s;
   white-space: nowrap;
 }
 
-.nav-label {
+.dock-rail:hover .brand-copy,
+.dock-rail:focus-within .brand-copy {
+  opacity: 1;
+  transform: none;
+}
+
+.brand-copy strong {
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  color: #f0fcff;
+}
+
+.brand-copy em {
+  font-style: normal;
+  color: #83ddff;
+  font-weight: 550;
+}
+
+.brand-copy small {
+  margin-top: 2px;
+  font-size: 7px;
+  font-weight: 620;
+  letter-spacing: 0.18em;
+  color: rgba(166, 218, 240, 0.44);
+}
+
+.dock-divider {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 21px 10px 9px;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: rgba(159, 203, 231, 0.5);
+  height: 20px;
+  padding: 0 7px;
 }
 
-.nav-label-line {
-  flex: 1;
+.dock-divider i {
+  width: 100%;
   height: 1px;
-  background: linear-gradient(90deg, rgba(154, 211, 247, 0.16), transparent);
+  background: linear-gradient(90deg, rgba(175, 233, 255, 0.16), transparent);
 }
 
-.menu {
+.dock-nav {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  overflow-y: auto;
-  padding: 2px 2px 12px;
-  scrollbar-width: none;
+  margin-top: 4px;
 }
 
-.menu::-webkit-scrollbar {
-  display: none;
-}
-
-.menu-item {
+.dock-item {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 11px;
-  min-height: 45px;
-  padding: 0 12px;
-  border-radius: 14px;
-  color: rgba(204, 228, 245, 0.72);
+  justify-content: center;
+  gap: 3px;
+  width: 66px;
+  min-height: 54px;
+  padding: 5px 4px;
+  border-radius: 15px;
+  color: rgba(198, 227, 243, 0.6);
   text-decoration: none;
-  font-size: 12.5px;
-  font-weight: 560;
-  letter-spacing: 0.01em;
   border: 1px solid transparent;
   transition:
+    width 0.5s var(--spd-ease-spring),
+    min-height 0.5s var(--spd-ease-spring),
+    flex-direction 0.3s,
     color 0.3s ease,
     background 0.35s ease,
-    border-color 0.35s ease,
-    transform 0.5s var(--spd-ease-spring);
-  animation: menu-in 0.55s var(--spd-ease-spring) both;
+    border-color 0.35s ease;
+  animation: dock-item-in 0.55s var(--spd-ease-spring) both;
   animation-delay: var(--delay);
 }
 
-.menu-item:hover {
-  color: #f2fbff;
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.08);
-  transform: translateX(3px);
+.dock-rail:hover .dock-item,
+.dock-rail:focus-within .dock-item {
+  width: 100%;
+  min-height: 44px;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 6px 10px;
 }
 
-.menu-icon {
-  width: 28px;
-  height: 28px;
+.dock-item:hover {
+  color: #f3fbff;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+.dock-icon {
+  width: 31px;
+  height: 31px;
+  flex: none;
   display: grid;
   place-items: center;
-  border-radius: 9px;
-  font-size: 16px;
-  color: rgba(151, 210, 245, 0.74);
+  border-radius: 10px;
+  font-size: 17px;
+  color: rgba(152, 211, 242, 0.72);
   background: rgba(255, 255, 255, 0.045);
   border: 1px solid rgba(255, 255, 255, 0.05);
-  transition: all 0.35s var(--spd-ease-spring);
+  transition: all 0.4s var(--spd-ease-spring);
 }
 
-.menu-label {
-  flex: 1;
+.dock-text {
+  font-size: 8.5px;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
   white-space: nowrap;
+  opacity: 0.8;
+  transition: opacity 0.3s ease, font-size 0.3s ease;
 }
 
-.menu-spark {
-  width: 5px;
-  height: 5px;
+.dock-rail:hover .dock-text,
+.dock-rail:focus-within .dock-text {
+  font-size: 11.5px;
+  font-weight: 560;
+  opacity: 1;
+}
+
+.dock-spark {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
   border-radius: 50%;
   background: transparent;
   transition: all 0.35s ease;
 }
 
-.menu-item.router-link-active {
-  color: #f4fbff;
-  background:
-    linear-gradient(100deg, rgba(74, 174, 255, 0.23), rgba(78, 140, 255, 0.1) 58%, rgba(72, 227, 193, 0.08));
-  border-color: rgba(147, 217, 255, 0.2);
-  box-shadow:
-    0 10px 26px -16px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 rgba(255, 255, 255, 0.13);
+.dock-rail:hover .dock-spark {
+  right: 9px;
 }
 
-.menu-item.router-link-active::before {
+.dock-item.router-link-active {
+  color: #f5fdff;
+  background:
+    linear-gradient(100deg, rgba(70, 174, 255, 0.22), rgba(67, 140, 255, 0.08) 60%, rgba(76, 231, 198, 0.07));
+  border-color: rgba(149, 223, 255, 0.19);
+  box-shadow:
+    0 12px 28px -18px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(228, 252, 255, 0.11);
+}
+
+.dock-item.router-link-active::before {
   content: '';
   position: absolute;
-  left: -3px;
+  left: -1px;
   top: 12px;
   bottom: 12px;
-  width: 3px;
+  width: 2px;
   border-radius: 99px;
-  background: linear-gradient(180deg, #7be7ff, #35a9ff);
+  background: linear-gradient(180deg, #84ecff, #35a9ff);
   box-shadow: 0 0 12px rgba(84, 193, 255, 0.9);
 }
 
-.menu-item.router-link-active .menu-icon {
-  color: #dff7ff;
-  background: linear-gradient(145deg, rgba(78, 181, 255, 0.32), rgba(54, 114, 220, 0.18));
-  border-color: rgba(165, 225, 255, 0.34);
-  box-shadow: 0 0 16px -2px rgba(89, 188, 255, 0.46);
+.dock-item.router-link-active .dock-icon {
+  color: #e2f9ff;
+  background: linear-gradient(145deg, rgba(78, 181, 255, 0.3), rgba(54, 114, 220, 0.16));
+  border-color: rgba(165, 225, 255, 0.3);
+  box-shadow: 0 0 16px -2px rgba(89, 188, 255, 0.44);
 }
 
-.menu-item.router-link-active .menu-spark {
-  background: #66e8ff;
-  box-shadow: 0 0 10px rgba(102, 232, 255, 0.9);
+.dock-item.router-link-active .dock-spark {
+  background: #62e9ff;
+  box-shadow: 0 0 9px rgba(98, 233, 255, 0.9);
 }
 
-.aside-insight {
+.dock-bottom {
+  margin-top: auto;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: auto 2px 13px;
-  padding: 11px 12px;
-  border-radius: 15px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
-  border: 1px solid rgba(172, 224, 255, 0.1);
-  backdrop-filter: blur(10px);
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(190, 232, 255, 0.09);
 }
 
-.insight-orb {
-  width: 32px;
-  height: 32px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: #9de8ff;
-  background: radial-gradient(circle at 35% 30%, rgba(89, 211, 255, 0.38), rgba(93, 118, 255, 0.12));
-  border: 1px solid rgba(152, 225, 255, 0.22);
-  box-shadow: 0 0 20px -4px rgba(87, 193, 255, 0.5);
-}
-
-.aside-insight strong {
-  display: block;
-  font-size: 10.5px;
-  font-weight: 650;
-  color: rgba(223, 244, 255, 0.9);
-}
-
-.aside-insight span {
-  display: block;
-  margin-top: 2px;
-  font-size: 9px;
-  color: rgba(165, 205, 230, 0.52);
-}
-
-.aside-footer {
-  padding: 12px 8px 2px;
-  border-top: 1px solid rgba(198, 232, 255, 0.1);
-}
-
-.foot-status {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 9.5px;
-  color: rgba(185, 221, 243, 0.58);
-}
-
-.foot-meta {
+.dock-readout {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
-  font-size: 8.5px;
-  letter-spacing: 0.12em;
-  color: rgba(150, 195, 222, 0.36);
+  min-height: 42px;
+  padding: 0 10px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-.foot-divider {
-  width: 1px;
-  height: 8px;
-  background: rgba(168, 211, 239, 0.2);
+.dock-readout .status-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+}
+
+.dock-readout div {
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 0.3s ease 0.08s;
+}
+
+.dock-rail:hover .dock-readout div,
+.dock-rail:focus-within .dock-readout div {
+  opacity: 1;
+}
+
+.dock-readout strong {
+  font-size: 10px;
+  font-weight: 650;
+  color: #e1fbff;
+}
+
+.dock-readout small {
+  margin-top: 2px;
+  font-size: 6.5px;
+  letter-spacing: 0.15em;
+  color: rgba(155, 211, 235, 0.4);
+}
+
+.dock-profile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 4px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.045);
+  color: #e7f9ff;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.dock-profile:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.profile-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 0.3s ease 0.06s;
+}
+
+.dock-rail:hover .profile-copy,
+.dock-rail:focus-within .profile-copy {
+  opacity: 1;
+}
+
+.profile-copy strong {
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.profile-copy small {
+  margin-top: 2px;
+  font-size: 8px;
+  color: rgba(162, 211, 233, 0.56);
+}
+
+.profile-caret {
+  margin-left: auto;
+  font-size: 12px;
+  color: rgba(176, 222, 242, 0.45);
+  opacity: 0;
+}
+
+.dock-rail:hover .profile-caret {
+  opacity: 1;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: #effbff;
+  font-size: 10px;
+  font-weight: 720;
+  letter-spacing: 0.02em;
+  background: linear-gradient(145deg, #2b83f0, #12b7c6);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    0 7px 18px -8px rgba(24, 116, 229, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
 }
 
 /* --------------------------------------------------------------------------
-   Workspace
+   Command bar
    -------------------------------------------------------------------------- */
 
 .workspace {
@@ -559,31 +702,24 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  padding-left: 20px;
 }
 
-.topbar {
+.commandbar {
   flex: none;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 18px;
-  height: 72px;
-  padding: 0 20px 0 24px;
-  border-radius: 23px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.36));
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  box-shadow:
-    0 18px 44px -28px rgba(20, 74, 116, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(26px) saturate(150%);
-  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  gap: 20px;
+  min-height: 74px;
+  padding: 2px 2px 12px;
+  border-bottom: 1px solid rgba(84, 133, 170, 0.12);
 }
 
-.topbar-left {
+.command-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
 }
 
@@ -593,71 +729,144 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   height: 38px;
   border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.42);
   color: #29506f;
   cursor: pointer;
   place-items: center;
 }
 
-.crumb {
+.command-index {
+  font-size: 29px;
+  font-weight: 730;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: rgba(28, 85, 129, 0.3);
+  border-right: 1px solid rgba(58, 108, 147, 0.15);
+  padding-right: 14px;
+}
+
+.command-copy {
   min-width: 0;
 }
 
-.crumb-eyebrow {
+.command-eyebrow {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: #7d97ab;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 7.5px;
+  font-weight: 650;
+  letter-spacing: 0.13em;
+  color: #829aad;
   white-space: nowrap;
 }
 
-.crumb-slash {
-  color: #b6c7d5;
+.secure-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #2bd3a0;
+  box-shadow: 0 0 8px rgba(43, 211, 160, 0.8);
 }
 
-.crumb-title {
-  margin-top: 3px;
-  font-size: 19px;
-  font-weight: 760;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
-  color: var(--spd-ink);
+.command-eyebrow i {
+  width: 1px;
+  height: 8px;
+  background: rgba(80, 124, 158, 0.24);
 }
 
-.topbar-right {
+.command-copy h1 {
+  margin: 5px 0 0;
+  font-size: 23px;
+  font-weight: 780;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  color: #12314c;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.command-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
-.date-chip,
+.signal-cluster {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 4px;
+  font-family: "Cascadia Code", Consolas, monospace;
+}
+
+.signal-label {
+  font-size: 7px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  color: #8ba2b4;
+}
+
+.signal-cluster strong {
+  font-size: 10px;
+  color: #2d5b7b;
+  letter-spacing: 0.06em;
+}
+
+.signal-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.signal-bars i {
+  width: 2px;
+  border-radius: 99px;
+  background: #2eae8f;
+}
+
+.signal-bars i:nth-child(1) { height: 4px; opacity: 0.5; }
+.signal-bars i:nth-child(2) { height: 7px; opacity: 0.72; }
+.signal-bars i:nth-child(3) { height: 11px; box-shadow: 0 0 6px rgba(46, 174, 143, 0.5); }
+
+.date-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-left: 1px solid rgba(82, 126, 160, 0.14);
+  height: 34px;
+}
+
+.date-day {
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  font-size: 24px;
+  font-weight: 680;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #214863;
+}
+
+.date-meta {
+  font-size: 8px;
+  line-height: 1.45;
+  color: #7d95a8;
+}
+
 .live-chip {
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
+  height: 33px;
   padding: 0 11px;
-  border-radius: 11px;
-  font-size: 10.5px;
-  font-weight: 560;
-  color: #5f7c93;
-  background: rgba(255, 255, 255, 0.32);
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 10px;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #0d7e60;
+  background: rgba(225, 250, 241, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.62);
   white-space: nowrap;
-}
-
-.date-chip .el-icon {
-  font-size: 13px;
-  color: #7290a7;
-}
-
-.live-chip {
-  color: #0e8061;
-  background: rgba(221, 249, 239, 0.42);
-  border-color: rgba(255, 255, 255, 0.64);
 }
 
 .live-chip .status-dot {
@@ -671,9 +880,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   gap: 9px;
   height: 46px;
   padding: 4px 10px 4px 5px;
-  border-radius: 15px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  background: rgba(255, 255, 255, 0.38);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  background: rgba(255, 255, 255, 0.36);
   cursor: pointer;
   color: var(--spd-text);
   transition:
@@ -683,28 +892,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 }
 
 .user-pill:hover {
-  background: rgba(255, 255, 255, 0.64);
+  background: rgba(255, 255, 255, 0.62);
   transform: translateY(-1px);
   box-shadow: 0 9px 20px -14px rgba(24, 74, 111, 0.32);
-}
-
-.avatar {
-  width: 35px;
-  height: 35px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 11px;
-  color: #effbff;
-  font-size: 11px;
-  font-weight: 720;
-  letter-spacing: 0.02em;
-  background:
-    linear-gradient(145deg, #287ff0, #14b8cb);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  box-shadow:
-    0 7px 16px -7px rgba(24, 116, 229, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .user-copy {
@@ -737,52 +927,47 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 10px 5px 32px 2px;
+  padding: 24px 2px 40px 0;
   scroll-behavior: smooth;
   overscroll-behavior: contain;
+  perspective: 2000px;
 }
 
 /* --------------------------------------------------------------------------
-   Page transitions
+   Page transition
    -------------------------------------------------------------------------- */
 
-.page-spring-enter-active {
+.spatial-shift-enter-active {
   transition:
-    opacity 0.45s ease,
-    transform 0.7s var(--spd-ease-spring),
-    filter 0.5s ease;
+    opacity 0.5s ease,
+    transform 0.8s var(--spd-ease-spring),
+    filter 0.6s ease;
 }
 
-.page-spring-leave-active {
-  transition: opacity 0.18s ease, transform 0.22s ease, filter 0.18s ease;
+.spatial-shift-leave-active {
+  transition: opacity 0.18s ease, transform 0.26s ease, filter 0.2s ease;
 }
 
-.page-spring-enter-from {
+.spatial-shift-enter-from {
   opacity: 0;
-  transform: translateY(22px) scale(0.988);
-  filter: blur(6px);
+  transform: perspective(1600px) translate3d(0, 32px, -70px) rotateX(2deg);
+  filter: blur(7px);
 }
 
-.page-spring-leave-to {
+.spatial-shift-leave-to {
   opacity: 0;
-  transform: translateY(-8px) scale(0.997);
+  transform: perspective(1600px) translate3d(0, -10px, 30px);
   filter: blur(3px);
 }
 
-@keyframes menu-in {
-  from {
-    opacity: 0;
-    transform: translateX(-9px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+@keyframes dock-item-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: none; }
 }
 
-@keyframes aside-breathe {
-  from { transform: translate(0, 0) scale(1); opacity: 0.78; }
-  to { transform: translate(-8px, 8px) scale(1.08); opacity: 1; }
+@keyframes dock-breathe {
+  from { transform: translate(0, 0) scale(1); opacity: 0.76; }
+  to { transform: translate(-8px, 10px) scale(1.08); opacity: 1; }
 }
 
 /* --------------------------------------------------------------------------
@@ -790,14 +975,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
    -------------------------------------------------------------------------- */
 
 @media (max-width: 1200px) {
-  .aside {
-    width: 236px;
-  }
   .shell {
-    gap: 14px;
-    padding: 14px;
+    padding: 12px 14px 12px 12px;
   }
-  .date-chip {
+  .workspace {
+    padding-left: 16px;
+  }
+  .command-index {
+    font-size: 25px;
+  }
+  .signal-cluster,
+  .date-cluster {
     display: none;
   }
 }
@@ -806,47 +994,83 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   .shell {
     padding: 10px;
   }
-  .aside {
+  .dock {
     position: fixed;
-    z-index: 80;
+    z-index: 90;
     left: 10px;
     top: 10px;
     bottom: 10px;
-    width: min(282px, 84vw);
+    width: 224px;
     transform: translateX(calc(-100% - 24px));
     transition: transform 0.55s var(--spd-ease-spring);
   }
-  .aside.is-open {
+  .dock.is-open {
     transform: translateX(0);
+  }
+  .dock-rail,
+  .dock-rail:hover,
+  .dock-rail:focus-within {
+    width: 224px;
+  }
+  .dock-rail .brand-copy,
+  .dock-rail .dock-readout div,
+  .dock-rail .profile-copy,
+  .dock-rail .profile-caret {
+    opacity: 1;
+  }
+  .dock-item,
+  .dock-rail:hover .dock-item,
+  .dock-rail:focus-within .dock-item {
+    width: 100%;
+    min-height: 44px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 11px;
+    padding: 6px 10px;
+  }
+  .dock-text,
+  .dock-rail:hover .dock-text,
+  .dock-rail:focus-within .dock-text {
+    font-size: 11.5px;
+    opacity: 1;
+  }
+  .dock-spark,
+  .dock-rail:hover .dock-spark {
+    right: 9px;
   }
   .mobile-veil {
     position: fixed;
-    z-index: 70;
+    z-index: 80;
     inset: 0;
     border: none;
     padding: 0;
-    background: rgba(13, 39, 60, 0.28);
-    backdrop-filter: blur(8px);
+    background: rgba(9, 30, 47, 0.34);
+    backdrop-filter: blur(9px);
     cursor: default;
     animation: veil-in 0.35s ease both;
   }
   .menu-toggle {
     display: grid;
   }
-  .topbar {
-    height: 66px;
-    padding: 0 14px;
-    border-radius: 20px;
+  .workspace {
+    padding-left: 0;
   }
-  .crumb-eyebrow {
-    font-size: 7.5px;
-    letter-spacing: 0.11em;
+  .commandbar {
+    min-height: 64px;
+    padding: 0 2px 10px;
   }
-  .crumb-title {
-    font-size: 17px;
+  .command-index {
+    display: none;
   }
-  .topbar-right {
-    gap: 7px;
+  .command-eyebrow {
+    font-size: 7px;
+    letter-spacing: 0.08em;
+  }
+  .command-copy h1 {
+    font-size: 20px;
+  }
+  .command-right {
+    gap: 8px;
   }
   .live-chip {
     display: none;
@@ -863,20 +1087,24 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     display: none;
   }
   .main {
-    padding-top: 5px;
+    padding-top: 16px;
   }
 }
 
 @media (max-width: 560px) {
-  .crumb-eyebrow {
+  .command-eyebrow span:nth-last-child(1),
+  .command-eyebrow i {
     display: none;
   }
-  .topbar {
-    height: 60px;
+  .commandbar {
+    min-height: 58px;
   }
-  .topbar-right .avatar {
-    width: 33px;
-    height: 33px;
+  .command-copy h1 {
+    font-size: 18px;
+  }
+  .user-pill .avatar {
+    width: 32px;
+    height: 32px;
   }
 }
 
